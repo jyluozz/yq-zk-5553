@@ -1,0 +1,85 @@
+#!armclang -E --target=arm-arm-none-eabi -mcpu=cortex-m0 -xc
+
+#define __FLASH_INFO_BASE   0x10000000
+#define __ROM_BASE   0x10002000
+#define __ROM_SIZE   0x0003E000
+
+#define __RAM_BASE   0x20000000
+#define __RAM_SIZE   0x00004000
+
+#define __RAM_NO_SAVE_BASE   0x20004000
+#define __RAM_NO_SAVE_SIZE   0x00001F00
+
+#define __RAM_SEGGER_RTT_BASE   0x20005F00
+#define __RAM_SEGGER_RTT_SIZE   0x00000100
+
+#define __STACK_SIZE   0x00000400
+#define __HEAP_SIZE    0x00000000
+
+LR_FLASH __ROM_BASE __ROM_SIZE {
+    VECTOR_CODE __RAM_BASE {
+      *(RESET, +First)
+    }
+
+    RAM_DATA_CODE 0x200000D0 {
+        *(.preinit_array)
+        *(.flash_ram_code_section)
+        *(.flash_ram_code_section.*)
+        *(.init_array)
+        *(.fini_array)
+        *(.jcr*)
+        *(.ram_code_section)
+        *(.ram_code_section.*)
+        *(.context_switch)
+        *(.context_switch.*)
+		aeabi_sdivfast.o (+RO)
+;		ddiv.o (+RO)
+;		daddsub.o (+RO)
+;		dfixi.o (+RO)
+;		rt_memcpy.o (+RO)
+;		memcpy.o (+RO)
+;		rt_memclr.o (+RO)
+;		memset.o (+RO)
+;		aeabi_memset.o (+RO)
+;		dunder.o
+
+        *(+RW)
+        ;.ANY (HEAP)
+        ;.ANY (STACK)
+    }
+    FLASH_CODE AlignExpr(__ROM_BASE+ImageLength(RAM_DATA_CODE)+ImageLength(VECTOR_CODE),16) FIXED {
+        *(InRoot$$Sections)
+        .ANY(+RO)
+        *(:gdef:_boot_entry_)
+        *(.flash_code_section)
+        *(.flash_code_section.*)
+    }
+
+    BSS AlignExpr(ImageLimit(RAM_DATA_CODE),8)
+    {
+        *(+ZI)
+    }
+    HEAP +0 UNINIT
+    {
+        *(HEAP)
+    }
+    STACK +0 UNINIT
+    {
+        *(STACK)
+    }
+
+    _NO_SAVEDP __RAM_NO_SAVE_BASE {
+        *(.ram_no_saved_section)
+    }
+
+    _SEGGER_RTT __RAM_SEGGER_RTT_BASE {
+        *(.ram_segger_rtt_section)
+    }
+
+}
+
+LR_INFO __FLASH_INFO_BASE{
+    INFO +0 {
+        *(:gdef:__boot__array,+First)
+    }
+}

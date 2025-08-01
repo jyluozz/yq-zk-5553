@@ -1,0 +1,95 @@
+/******************************************************************************
+ * File: cfg_def_app.h
+ * Author: Techstorm Semi Application Team
+ * Overview: app_config head file
+ *
+ * Date: Created on 2024-09-19, 16:02
+ ******************************************************************************/
+
+#ifndef CFG_DEF_APP_H
+#define	CFG_DEF_APP_H
+
+/******************************************************************************
+ Include
+ ******************************************************************************/
+
+#ifdef	__cplusplus
+extern "C" {
+#endif
+
+/******************************************************************************
+ Provide External Macro Definition
+ ******************************************************************************/
+/**
+ * @brief dbg log config
+ */
+/*If the user wishes to enable log, Please open: APP_CFG_DBG_LOG*/
+#define APP_CFG_DBG_LOG
+
+#ifdef APP_CFG_DBG_LOG
+#define JLINK_RTT   1
+#define UART_LOG    2
+
+#define APP_CFG_LOG_TYPE (JLINK_RTT) // JLINK_RTT
+#endif
+/****************************SYSTEM CFG****************************************/
+/**
+ * @brief main frequency
+ */
+#define SDK_HCLK_MHZ	24000000u
+
+/**
+ * @brief Firmware encryption
+ */
+/*If the user wishes the firmware to be protected and not read by SWD,Please open:APP_FW_PROTECT_EN*/
+//#define APP_FW_PROTECT_EN 
+
+/**
+ * @brief low power
+ */
+/*If the user wishes to enable sleep mode, Please open: TS_EN_DEEP_SLEEP*/
+#define TS_EN_DEEP_SLEEP
+
+#ifdef TS_EN_DEEP_SLEEP
+
+    /* open the define of UART0/1 when sleep, if uartX is enable. LOG_UART default use UART0 */
+    #define TS_SAVE_UART0_REGS
+    #define TS_SAVE_UART1_REGS
+
+    #define TS_EN_CLK_CAL
+    #define TS_GPIO_WAKEUP_MASK  0          // Configure the high-level wake-up sleep of GPIO ,1 bit corresponds to 1 gpio
+    #define TS_GPIO_nWAKEUP_MASK 0x100000   //Configure the low-level wake-up sleep of GPIO ,1 bit corresponds to 1 gpio(GPIO21 low-level wakeup sleep) 
+        /* The configured GPIO is set to a high-impedance state by default */
+    #define TS_EN_UNUSED_GPIO
+    #ifdef TS_EN_UNUSED_GPIO
+
+        //QFN24: 13,14,16,18, 20,21,22,0,1 JTAG, HIGH
+        #define TS_UNUSED_GPIO_MASK (0x8A9F3C)				//forever unused IO mask
+        #define TS_WHEN_SLEEP_GPIO_MASK (0x256000)		//SLEEP unused IO mask
+
+        #else
+        #define TS_FAKE_GPIO_HOLD
+        #define TS_UNUSED_GPIO_MASK 0
+        #define TS_WHEN_SLEEP_GPIO_MASK 0
+    #endif
+#endif
+
+/**
+ * @brief watch dog
+ */
+/*If the user wishes to enable watch dog, Please open: TS_EN_WDG*/
+//#define TS_EN_WDG
+#ifdef TS_EN_WDG
+#define TS_FEED_WDG_TIME    5
+#endif
+
+
+#ifdef	__cplusplus
+}
+#endif
+
+/*******************************************************************************
+ End of File
+ ******************************************************************************/
+
+#endif	/* CFG_DEF_APP_H */

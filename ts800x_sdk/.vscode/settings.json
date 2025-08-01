@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "user_simple_profile.h": "c",
+        "user_ble.h": "c",
+        "cfg_def_ble.h": "c"
+    }
+}

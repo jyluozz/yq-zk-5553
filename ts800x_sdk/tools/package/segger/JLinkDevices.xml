@@ -1,0 +1,6 @@
+<DataBase>
+  <Device>
+    <ChipInfo Vendor="Techstorm" Name="TS800X" Core="JLINK_CORE_CORTEX_M0" WorkRAMAddr="0x20000900" WorkRAMSize="0x1000"/>
+    <FlashBankInfo Name="SPI Flash" BaseAddr="0x10000000" MaxSize="0x40000" Loader="Techstorm/TS800x_256K_flash_prog.elf" LoaderType="FLASH_ALGO_TYPE_OPEN" />
+  </Device>
+</DataBase>
