@@ -39,7 +39,7 @@
 #define TEST_PRESS_TIME   	 	((uint16_t)(10))	//10s
 #define SHORT_PRESS_TIME   	 	((uint16_t)(50/KEY_SCAN_TICK))	//short press time 50ms
 #define LONG_PRESS_START_TIME   ((uint16_t)(1000/KEY_SCAN_TICK))//long press time 1000ms
-#define LONG_PRESS_HOLD_TIME    ((uint16_t)(300/KEY_SCAN_TICK))	//long press hold time 300ms
+#define LONG_PRESS_HOLD_TIME    ((uint16_t)(1000/KEY_SCAN_TICK))	//long press hold time 1000ms
 /******************************************************************************
  Local Const Definition
  ******************************************************************************/
@@ -56,7 +56,7 @@
  Local Variable Definition
  ******************************************************************************/
 
-const KEY_PIN_ts _Key_GPIO_Pin[_KEY_NUMBER] = {{KEY_PWR,P_KEY1_IN}, {KEY_REC,P_KEY2_IN}, {KEY_SWAP,P_KEY3_IN}, {KEY_PP,P_KEY4_IN}};
+const KEY_PIN_ts _Key_GPIO_Pin[_KEY_NUMBER] = {{KEY_PP_SHORT,P_KEY1_IN}, {KEY_PWR,P_KEY2_IN}, {KEY_SWAP,P_KEY3_IN}, {KEY_PP,P_KEY4_IN}};
 static uint8_t s_uc_key_hold_flagh = 0;
 
 /* key struct para */
@@ -77,6 +77,8 @@ ST_KEY key_t  =
 };
 
 CircularQueue keyQueue;//声明一个键值类型队列
+
+uint8_t uc_pp_lock_flag = 0;
 
 extern uint8_t uc_poweroff_flag;
 extern uint8_t key_hid_update;
@@ -158,7 +160,7 @@ static uint16_t _KEYCTRL_Scan(void)
             }
         }
     }
-    if (GPIO_KEY_IN_READ(P_KEY1_IN) == 0)
+    if (GPIO_KEY_IN_READ(P_KEY1_IN) == 0 && GPIO_KEY_IN_READ(P_KEY2_IN) == 0)
     {
         value |= KEY_PWR;
     }
@@ -246,20 +248,20 @@ void keyCtrl_KeyScan(ST_KEY* key_t)
             }
             else if (s_key_data.cur_key != s_key_data.last_key) // Key-value error
             {
-                if(KEY_REC == s_key_data.cur_key)
+                if(KEY_PWR == s_key_data.cur_key)
                 {
                     s_key_data.last_key = s_key_data.cur_key;
                 }
-                else if(KEY_PWR == s_key_data.cur_key && KEY_REC == s_key_data.last_key)
+                else if(KEY_PP_SHORT == s_key_data.cur_key && KEY_PWR == s_key_data.last_key)
                 {
-                    s_key_data.last_key = KEY_REC;
+                    s_key_data.last_key = KEY_PWR;
                 }
                 else
                 {
                     s_key_data.state = 0xff;
                 }
             }
-            else if (s_key_data.tick >= LONG_PRESS_START_TIME && 3 != s_key_data.cur_key) // Key long press
+            else if (s_key_data.tick >= LONG_PRESS_START_TIME) // Key long press
             {
                 if (((s_key_data.cur_key) & (s_key_data.avil_value)) == s_key_data.cur_key)
                 {
@@ -348,54 +350,15 @@ void keyCtrl_TypeProc(ST_KEY key_t)
         {
             switch(key_t.value)
             {
-                // case KEY_L:
-                // {
-                //     LOG_I("KEY L short press up");
-                //     hid_report_type = LEFT_SHORT_PRESS;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
-                // case KEY_R:
-                // {
-                //     LOG_I("KEY KEY_R short press up");
-                //     hid_report_type = RIGHT_SHORT_PRESS;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
-                // case KEY_PREV:
-                // {
-                //     LOG_I("KEY KEY_PREV short press up");
-                //     hid_report_type = UP_SHORT_PRESS;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }break;
-                // case KEY_NEXT:
-                // {
-                //     LOG_I("KEY KEY_NEXT short press up");
-                //     hid_report_type = DOWN_SHORT_PRESS;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
                 case KEY_PP:
                 {
                     LOG_I("KEY KEY_PP short press up");
                     hid_report_type = PP_LOCK;
                     key_hid_update = 1;
+                    if (0 == uc_pp_lock_flag)
+                    {
+                        uc_pp_lock_flag = 1;
+                    }
                     if(taskFUN_KeyQueueEnter(hid_report_type))
                     {
                         uc_sys_con_sleep_flag = false;
@@ -424,9 +387,9 @@ void keyCtrl_TypeProc(ST_KEY key_t)
                     }
                 }
                 break;
-                case KEY_REC:
+                case KEY_PWR:
                 {
-                    LOG_I("KEY KEY_REC short press up");
+                    LOG_I("KEY KEY_PWR short press up");
                     hid_report_type = CAMERA;
                     key_hid_update = 1;
                     if(taskFUN_KeyQueueEnter(hid_report_type))
@@ -446,14 +409,21 @@ void keyCtrl_TypeProc(ST_KEY key_t)
                     }
                 }
                 break;
-                case KEY_PWR:
+                case KEY_PP_SHORT:
                 {
                     LOG_I("KEY KEY_PWR short press up");
-                    hid_report_type = PP;
-                    key_hid_update = 1;
-                    if(taskFUN_KeyQueueEnter(hid_report_type))
+                    if (uc_pp_lock_flag)
                     {
-                        uc_sys_con_sleep_flag = false;
+                        uc_pp_lock_flag = 0;
+                    }
+                    else
+                    {
+                        hid_report_type = PP;
+                        key_hid_update = 1;
+                        if (taskFUN_KeyQueueEnter(hid_report_type))
+                        {
+                            uc_sys_con_sleep_flag = false;
+                        }
                     }
                 }
                 break;
@@ -466,50 +436,6 @@ void keyCtrl_TypeProc(ST_KEY key_t)
         {
             switch(key_t.value)
             {
-                // case KEY_L:
-                // {
-                //     LOG_I("KEY L long press satart");
-                //     hid_report_type = LEFT_LONG_PRESS;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
-                // case KEY_R:
-                // {
-                //     LOG_I("KEY KEY_R long press satart");
-                //     hid_report_type = RIGHT_LONG_PRESS;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
-                // case KEY_PREV:
-                // {
-                //     LOG_I("KEY KEY_PREV long press satart");
-                //     hid_report_type = UP_LONG_PRESS;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
-                // case KEY_NEXT:
-                // {
-                //     LOG_I("KEY KEY_NEXT long press satart");
-                //     hid_report_type = DOWN_LONG_PRESS;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
                 case KEY_MAG:
                 {
                     LOG_I("KEY KEY_MAG long press satart");
@@ -542,12 +468,16 @@ void keyCtrl_TypeProc(ST_KEY key_t)
                     LOG_I("KEY KEY_MAG long press satart");
                     LOG_I("change intavl");
                     // userSlave_ChangeConIntvl(16);
-                    hid_report_type = EVUP_HOLD;
-                    s_uc_key_hold_flagh = 1;
-                    key_hid_update = 1;
-                    if(taskFUN_KeyQueueEnter(hid_report_type))
+                    if (uc_pp_lock_flag)
                     {
-                        uc_sys_con_sleep_flag = false;
+                        // userSlave_ChangeConIntvl(16);
+                        hid_report_type = EVUP_HOLD;
+                        s_uc_key_hold_flagh = 1;
+                        key_hid_update = 1;
+                        if (taskFUN_KeyQueueEnter(hid_report_type))
+                        {
+                            uc_sys_con_sleep_flag = false;
+                        }
                     }
                 }
                 break;
@@ -555,12 +485,16 @@ void keyCtrl_TypeProc(ST_KEY key_t)
                 {
                     LOG_I("change intavl");
                     // userSlave_ChangeConIntvl(16);
-                    hid_report_type = EVDOWN_HOLD;
-                    s_uc_key_hold_flagh = 1;
-                    key_hid_update = 1;
-                    if(taskFUN_KeyQueueEnter(hid_report_type))
+                    if (uc_pp_lock_flag)
                     {
-                        uc_sys_con_sleep_flag = false;
+                        // userSlave_ChangeConIntvl(16);
+                        hid_report_type = EVDOWN_HOLD;
+                        s_uc_key_hold_flagh = 1;
+                        key_hid_update = 1;
+                        if (taskFUN_KeyQueueEnter(hid_report_type))
+                        {
+                            uc_sys_con_sleep_flag = false;
+                        }
                     }
                 }
                 break;
@@ -617,50 +551,6 @@ void keyCtrl_TypeProc(ST_KEY key_t)
         {
             switch (key_t.value)
             {
-                // case KEY_L:
-                // {
-                //     LOG_I("KEY L long press up");
-                //     hid_report_type = LEFT_LONG_PRESS_UP;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
-                // case KEY_R:
-                // {
-                //     LOG_I("KEY KEY_R long press up");
-                //     hid_report_type = RIGHT_LONG_PRESS_UP;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
-                // case KEY_PREV:
-                // {
-                //     LOG_I("KEY KEY_PREV long press up");
-                //     hid_report_type = UP_LONG_PRESS_UP;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
-                // case KEY_NEXT:
-                // {
-                //     LOG_I("KEY KEY_NEXT long press up");
-                //     hid_report_type = DOWN_LONG_PRESS_UP;
-                //     key_hid_update = 1;
-                //     if(taskFUN_KeyQueueEnter(hid_report_type))
-                //     {
-                //         uc_sys_con_sleep_flag = false;
-                //     }
-                // }
-                // break;
                 case KEY_MAG:
                 {
                     LOG_I("KEY KEY_MAG long press up");
@@ -688,24 +578,30 @@ void keyCtrl_TypeProc(ST_KEY key_t)
                 case KEY_EV_UP:
                 {
                     LOG_I("KEY KEY_EV_UP long press up");
-                    hid_report_type = EVUP_HOLD_OVER;
-                    s_uc_key_hold_flagh = 0;
-                    key_hid_update = 1;
-                    if (taskFUN_KeyQueueEnter(hid_report_type))
+                    if (uc_pp_lock_flag)
                     {
-                        uc_sys_con_sleep_flag = false;
+                        hid_report_type = EVUP_HOLD_OVER;
+                        s_uc_key_hold_flagh = 0;
+                        key_hid_update = 1;
+                        if (taskFUN_KeyQueueEnter(hid_report_type))
+                        {
+                            uc_sys_con_sleep_flag = false;
+                        }
                     }
                 }
                 break;
                 case KEY_EV_DOWN:
                 {
                     LOG_I("KEY KEY_EV_DOWN long press up");
-                    hid_report_type = EVDOWN_HOLD_OVER;
-                    s_uc_key_hold_flagh = 0;
-                    key_hid_update = 1;
-                    if (taskFUN_KeyQueueEnter(hid_report_type))
+                    if (uc_pp_lock_flag)
                     {
-                        uc_sys_con_sleep_flag = false;
+                        hid_report_type = EVDOWN_HOLD_OVER;
+                        s_uc_key_hold_flagh = 0;
+                        key_hid_update = 1;
+                        if (taskFUN_KeyQueueEnter(hid_report_type))
+                        {
+                            uc_sys_con_sleep_flag = false;
+                        }
                     }
                 }
                 break;

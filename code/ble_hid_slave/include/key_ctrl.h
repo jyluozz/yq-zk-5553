@@ -17,27 +17,10 @@
 #define P_KEY3_IN TS_GPIO_PIN2
 #define P_KEY4_IN TS_GPIO_PIN4
 #define P_KEY5_IN TS_GPIO_PIN5
-// #define P_KEY6_IN TS_GPIO_PIN19
-// #define P_KEY7_IN TS_GPIO_PIN19
-// #define P_KEY8_IN TS_GPIO_PIN20
-// #define P_KEY9_IN TS_GPIO_PIN0
-// #define P_KEY10_IN TS_GPIO_PIN1
 
-// #define KEY_NONE    ((uint16_t)0x0000)
-// #define KEY_PREV    ((uint16_t)0x0001)
-// #define KEY_L       ((uint16_t)0x0002)
-// #define KEY_NEXT    ((uint16_t)0x0004)
-// #define KEY_PP      ((uint16_t)0x0008)
-// #define KEY_R       ((uint16_t)0x0010)
-// #define KEY_PWR     ((uint16_t)0x0020)
-// #define KEY_REC     ((uint16_t)0x0040)
-// #define KEY_BACK    ((uint16_t)0x0080)
-// #define KEY_SHR     ((uint16_t)0x0100)
-// #define KEY_MAG     ((uint16_t)0x0200)
-// #define KEY_ALL     (KEY_PREV | KEY_L | KEY_NEXT |KEY_PP | KEY_PP | KEY_R | KEY_PWR | KEY_REC | KEY_BACK | KEY_MAG | KEY_SHR)
 #define KEY_NONE    ((uint16_t)0x0000)
-#define KEY_PWR     ((uint16_t)0x0001)
-#define KEY_REC     ((uint16_t)0x0003)
+#define KEY_PP_SHORT     ((uint16_t)0x0001)
+#define KEY_PWR    ((uint16_t)0x0003)
 #define KEY_SWAP    ((uint16_t)0x0004)
 #define KEY_PP      ((uint16_t)0x0008)
 
@@ -45,7 +28,7 @@
 #define KEY_MAG     ((uint16_t)0x0200)
 #define KEY_EV_UP   ((uint16_t)0x0300)
 #define KEY_EV_DOWN ((uint16_t)0x0400)
-#define KEY_ALL     (KEY_PWR | KEY_REC | KEY_SWAP |KEY_PP | KEY_PP)
+#define KEY_ALL     (KEY_PWR | KEY_PP_SHORT | KEY_SWAP |KEY_PP)
 
 #define GPIO_KEY_OD_INIT(PIN) ts800x_LL_Gpio_Init(PIN, TS_GPIO_MODE_OUTPUT_OD, TS_GPIO_DRIVE_STRENTH3)
 #define GPIO_KEY_PP_INIT(PIN) ts800x_LL_Gpio_Init(PIN, TS_GPIO_MODE_OUTPUT_PP, TS_GPIO_DRIVE_STRENTH3)
@@ -128,6 +111,7 @@ typedef struct
 }ST_KEY;
 extern ST_KEY key_t;
 extern CircularQueue keyQueue;
+extern uint8_t uc_pp_lock_flag;
 
 //------------------------------------------------------------------------------
 //	para declaration
