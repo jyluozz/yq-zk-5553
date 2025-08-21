@@ -80,7 +80,7 @@ extern "C" {
     // #define TS_UNUSED_GPIO_MASK        (0xCC83FC)
     // #define TS_WHEN_SLEEP_GPIO_MASK    (0x337000)
     /* QFN24: 13,14,16,18, 20,21,22,0,1 JTAG, HIGH */
-    #define TS_UNUSED_GPIO_MASK        (0x8A9FFC)      // forever unused IO mask
+    #define TS_UNUSED_GPIO_MASK        (0xA9FFC)      // forever unused IO mask
     #define TS_WHEN_SLEEP_GPIO_MASK    (0x56000)      // SLEEP unused IO mask
     /* COB: 10,12,14,15, 20, 21, 0,1 JTAG, HIGH */
     // #define TS_UNUSED_GPIO_MASK        (0xCF2BFC)

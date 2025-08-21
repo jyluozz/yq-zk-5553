@@ -30,7 +30,8 @@ static uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt)
 void adcCtrl_init(void)
 {
     ADC_StartCalibration();
-
+    GPIO_KEY_PP_INIT(P_KEY6_OUT);
+    GPIO_KEY_OUT_CLR(P_KEY6_OUT);
     TS_LL_ADC_CTRL_INIT_ts ADC_init;
 
     ADC_init.AdcDriveType = ADC_DIVIDER_QUARTER; // 输入分压器控制
@@ -106,6 +107,7 @@ uint16_t  adcCtrl_GetRS(void)
     uint16_t ev_change_sts = 0;
     static uint16_t adc_voltage_sts_cnt = 0;
     static uint32_t output_sts = 0;
+    GPIO_KEY_OUT_SET(P_KEY6_OUT);
     uint32_t sta = system_Enter_Critical();
     if (ts800x_LL_Adc_Set_Busy(1))
     {
@@ -125,9 +127,10 @@ uint16_t  adcCtrl_GetRS(void)
     else
     {
         system_Exit_Critical(sta);
+        GPIO_KEY_OUT_CLR(P_KEY6_OUT);
         return 0xff;
     }
-    
+    GPIO_KEY_OUT_CLR(P_KEY6_OUT);
     LOG_I("gpad15_value:%d mV", adc_ev_value);
     if (1300 < adc_ev_value)
         ev_change_sts = KEY_EV_DOWN;

@@ -296,7 +296,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             tsBle_Get_MacAddr(addr_type, mac_addr);
             LOG_I("Ble ready(%d), mac addr[%02X:%02X:%02X:%02X:%02X:%02X]", result, mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]);
             tsBleSlave_Set_AdvInterval(64, 64);
-            tsBleSlave_Set_AdvEnable(true);
+            // tsBleSlave_Set_AdvEnable(true);
             bt_conn_auth_info_cb_register(&conn_auth_cb);
             break;
         }
@@ -1053,11 +1053,13 @@ void userSlave_SendIphone_HidReportProc_10ms(void)
     static bool camera_flag = 0;
     static uint8_t s_camera_ing_flag = 0;
     static uint16_t s_camera_ing_cnt = 0;
+
+    static uint8_t s_ucSwitchFcusCnt = 0;
     if (((IDLE == key_hid_procing) && (TYPE_NULL == key_hid_type)) || (1 == key_hid_update && NONE == key_hid_procing))
     {
         ret = 0;
         ret = taskFUN_KeyQueuePush(&key_hid_type);
-        if(1 == s_camera_ing_flag && CAMERA != key_hid_type)
+        if(1 == s_camera_ing_flag && SWAP != key_hid_type)
         {
             ret = 0;
             key_hid_type = TYPE_NULL;
@@ -1090,23 +1092,40 @@ void userSlave_SendIphone_HidReportProc_10ms(void)
     }
     if (ING == key_hid_procing)
     {
+        if(SWITCH_FCUS != key_hid_type  && SWAP != key_hid_type)
+        {
+            s_ucSwitchFcusCnt = 0;
+        }
         switch (key_hid_type)
         {
         case CAMERA:
         {
-            if(0 == s_camera_ing_flag)
+            if (camera_flag)
             {
-                s_camera_ing_flag = 1;
-                s_camera_ing_cnt = 0;
-                key_hid_type = TYPE_NULL;
-                key_hid_procing = IDLE;
+                userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, IPHONE_MEDIA_VOL_DOWN);
             }
             else
             {
-                key_hid_type = RIGHT_SHORT_PRESS;
-                s_camera_ing_flag = 0;
-                s_camera_ing_cnt = 0;
+                userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, IPHONE_MEDIA_VOL_UP);
             }
+            userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            camera_flag = !camera_flag;
+            key_hid_type = TYPE_NULL;
+            uc_key_proc_num = 0;
+            key_hid_procing = IDLE;
+            // if(0 == s_camera_ing_flag)
+            // {
+            //     s_camera_ing_flag = 1;
+            //     s_camera_ing_cnt = 0;
+            //     key_hid_type = TYPE_NULL;
+            //     key_hid_procing = IDLE;
+            // }
+            // else
+            // {
+            //     key_hid_type = RIGHT_SHORT_PRESS;
+            //     s_camera_ing_flag = 0;
+            //     s_camera_ing_cnt = 0;
+            // }
         }
         break;
         case LEFT_SHORT_PRESS:
@@ -1295,30 +1314,49 @@ void userSlave_SendIphone_HidReportProc_10ms(void)
             break;
         case SWAP:
         {
-            uc_key_proc_num++;
-
-            if ((1) == uc_key_proc_num)
+            if (0 == s_camera_ing_flag)
             {
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
-            }
-            else if ((1 + 2 * TIME_CNT) == uc_key_proc_num)
-            {
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
-            }
-            else if ((1 + 3 * TIME_CNT) == uc_key_proc_num)
-            {
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
-            }
-            else if ((1 + 4 * TIME_CNT) == uc_key_proc_num)
-            {
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
-            }
-            else if ((1 + 5 * TIME_CNT) == uc_key_proc_num)
-            {
+                s_camera_ing_flag = 1;
+                s_camera_ing_cnt = 0;
                 key_hid_type = TYPE_NULL;
-                uc_key_proc_num = 0;
                 key_hid_procing = IDLE;
             }
+            else
+            {
+                key_hid_type = SWITCH_FCUS;
+                s_camera_ing_flag = 0;
+                s_camera_ing_cnt = 0;
+            }
+        }
+        break;
+        case SWITCH_FCUS:
+        {
+            s_ucSwitchFcusCnt++;
+            switch (s_ucSwitchFcusCnt)
+            {
+            case 1:
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x24, 0x3d, 0x04, 0, 0, 0, 0);
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x24, 0x3d, 0x04, 0, 0, 0, 0);
+                break;
+            case 2:
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x25, 0x3d, 0x04, 0, 0, 0, 0);
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x25, 0x3d, 0x04, 0, 0, 0, 0);
+                break;
+            case 3:
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x26, 0x3d, 0x04, 0, 0, 0, 0);
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x26, 0x3d, 0x04, 0, 0, 0, 0);
+                break;
+            case 4:
+                s_ucSwitchFcusCnt = 0;
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x27, 0x3d, 0x04, 0, 0, 0, 0);
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x27, 0x3d, 0x04, 0, 0, 0, 0);
+                break;
+            default:
+                break;
+            }
+            key_hid_type = TYPE_NULL;
+            uc_key_proc_num = 0; 
+            key_hid_procing = IDLE;
         }
         break;
         case BACK:
@@ -1750,16 +1788,20 @@ void userSlave_SendIphone_HidReportProc_10ms(void)
         s_camera_ing_cnt++;
         if (40 <= s_camera_ing_cnt)
         {
-            if (camera_flag)
-            {
-                userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, IPHONE_MEDIA_VOL_DOWN);
-            }
-            else
-            {
-                userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, IPHONE_MEDIA_VOL_UP);
-            }
-            userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-            camera_flag = !camera_flag;
+            // if (camera_flag)
+            // {
+            //     userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, IPHONE_MEDIA_VOL_DOWN);
+            // }
+            // else
+            // {
+            //     userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, IPHONE_MEDIA_VOL_UP);
+            // }
+            // userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
+            userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
+            userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
+            userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
+
             key_hid_type = TYPE_NULL;
             uc_key_proc_num = 0;
             key_hid_procing = IDLE;

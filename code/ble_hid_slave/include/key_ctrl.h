@@ -18,6 +18,8 @@
 #define P_KEY4_IN TS_GPIO_PIN4
 #define P_KEY5_IN TS_GPIO_PIN5
 
+#define P_KEY6_OUT TS_GPIO_PIN23
+
 #define KEY_NONE    ((uint16_t)0x0000)
 #define KEY_PP_SHORT     ((uint16_t)0x0001)
 #define KEY_PWR    ((uint16_t)0x0003)
@@ -72,6 +74,7 @@ typedef enum
     EVDOWN_HOLD,
     EVUP_HOLD_OVER,
     EVDOWN_HOLD_OVER,
+    SWITCH_FCUS,
 } HID_REPORT_TYPE_e;
 
 /* key event type*/
