@@ -22,7 +22,7 @@
 
 #define KEY_NONE    ((uint16_t)0x0000)
 #define KEY_PP_SHORT     ((uint16_t)0x0001)
-#define KEY_PWR    ((uint16_t)0x0003)
+#define KEY_PWR     ((uint16_t)0x0003)
 #define KEY_SWAP    ((uint16_t)0x0004)
 #define KEY_PP      ((uint16_t)0x0008)
 

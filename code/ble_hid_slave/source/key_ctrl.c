@@ -150,7 +150,7 @@ uint8_t taskFUN_KeyQueuePush(uint8_t *key_hid_type)
 static uint16_t _KEYCTRL_Scan(void)
 {
 	uint16_t value = 0,i=0;
-    if(false == uc_poweron_flag)
+    if(false == uc_poweron_flag && 0 != userSever_GetConHandle())
     {
         for(i=0;i<_KEY_NUMBER;i++)
         {
@@ -224,9 +224,9 @@ void keyCtrl_KeyScan(ST_KEY* key_t)
 				if(((s_key_data.cur_key) & (s_key_data.avil_value)) == s_key_data.cur_key)
 				{
                     // GPIO_LED_SET(P_LED_KEY_OUT);
-					key_t->sts = true;
-					key_t->event = E_PRESS_DOWN;
-					key_t->value = s_key_data.cur_key;
+					// key_t->sts = true;
+					// key_t->event = E_PRESS_DOWN;
+					// key_t->value = s_key_data.cur_key;
 					s_key_data.state = 1;
 				}
 				s_key_data.tick = 0;
@@ -251,14 +251,6 @@ void keyCtrl_KeyScan(ST_KEY* key_t)
                 if(KEY_PWR == s_key_data.cur_key)
                 {
                     s_key_data.last_key = s_key_data.cur_key;
-                }
-                else if(KEY_PP_SHORT == s_key_data.cur_key && KEY_PWR == s_key_data.last_key)
-                {
-                    s_key_data.last_key = KEY_PWR;
-                }
-                else
-                {
-                    s_key_data.state = 0xff;
                 }
             }
             else if (s_key_data.tick >= LONG_PRESS_START_TIME) // Key long press
@@ -411,7 +403,7 @@ void keyCtrl_TypeProc(ST_KEY key_t)
                 break;
                 case KEY_PP_SHORT:
                 {
-                    LOG_I("KEY KEY_PWR short press up");
+                    LOG_I("KEY KEY_PP_SHORT short press up");
                     if (uc_pp_lock_flag)
                     {
                         uc_pp_lock_flag = 0;
@@ -534,7 +526,7 @@ void keyCtrl_TypeProc(ST_KEY key_t)
                             taskFUN_ChangeLedType(LED_SPEED_TURNOFF);
                         }
                     }
-                    if(13 < ++s_reset_cnt)
+                    if(5 < ++s_reset_cnt)
                     {
                         REG_WRT(0x40000008, 1); // reset system
                         __WFI();
@@ -643,7 +635,7 @@ void keyCtrl_HSScan(void)
                     sh_key_value = key_value;
                     sh_key_flag = 1;
                 }
-                else if (0 == key_value && 1 == sh_key_flag)
+                else if ((0 == key_value || sh_key_value != key_value) && 1 == sh_key_flag)
                 {
                     if (2 < ++sh_key_up_cnt)
                     {

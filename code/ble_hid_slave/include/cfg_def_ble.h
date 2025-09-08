@@ -31,7 +31,7 @@ extern "C" {
  */
 #if (JUST_WORKS == BLE_CFG_HID_METHOD)
 #define TS_SMP_SIMPLE_TEST
-#define BLE_DEVICE_NAME         "SmallRing WR-08.1"
+#define BLE_DEVICE_NAME         "SmallRing WR-08"
 #define BLE_MAC_ADDR_INFO       {0x54, 0x53, 0x42, 0x48, 0x4A, 0x57}
 #else
 #define BLE_DEVICE_NAME         "TS HID PD"

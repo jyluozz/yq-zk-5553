@@ -132,15 +132,15 @@ uint16_t  adcCtrl_GetRS(void)
     }
     GPIO_KEY_OUT_CLR(P_KEY6_OUT);
     LOG_I("gpad15_value:%d mV", adc_ev_value);
-    if (1300 < adc_ev_value)
+    if (1400 < adc_ev_value)
         ev_change_sts = KEY_EV_DOWN;
-    else if (400 > adc_ev_value)
+    else if (100 > adc_ev_value)
         ev_change_sts = KEY_EV_UP;
     else
         ev_change_sts = 0;
-    if (1300 < adc_ms_value)
+    if (1400 < adc_ms_value)
         mag_shr_sts = KEY_SHR;
-    else if (400 > adc_ms_value)
+    else if (100 > adc_ms_value)
         mag_shr_sts = KEY_MAG;
     else
         mag_shr_sts = 0;

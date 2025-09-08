@@ -80,6 +80,7 @@ static uint8_t s_ucNotSleep_flag = false;//连接8S后才能进入休眠
 uint8_t s_mag_firt_flag = false;//回连后首次按下变焦按键标志
 uint8_t uc_con_flag = false;
 uint8_t uc_changing_intavl_flag = 0;
+static bool f_CameraEnFlag = 0;
 
 static uint8_t key_hid_type = TYPE_NULL;//按键功能类型
 uint8_t key_hid_procing = NONE;//按键处理状态
@@ -296,7 +297,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             tsBle_Get_MacAddr(addr_type, mac_addr);
             LOG_I("Ble ready(%d), mac addr[%02X:%02X:%02X:%02X:%02X:%02X]", result, mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]);
             tsBleSlave_Set_AdvInterval(64, 64);
-            // tsBleSlave_Set_AdvEnable(true);
+            tsBleSlave_Set_AdvEnable(true);
             bt_conn_auth_info_cb_register(&conn_auth_cb);
             break;
         }
@@ -341,6 +342,7 @@ void userSlave_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO
             key_hid_update = 0;             //按键状态更新
             key_hid_procing = NONE;         //清除按键处理计数值
             key_hid_type = TYPE_NULL;       //清除按键状态
+            f_CameraEnFlag = 0;           //清除拍照状态
 
             s_ucNotSleep_flag = true;       //连接8秒后才能进休眠
             uc_sys_con_sleep_flag = true;   //连接休眠状态标志
@@ -1100,6 +1102,7 @@ void userSlave_SendIphone_HidReportProc_10ms(void)
         {
         case CAMERA:
         {
+            f_CameraEnFlag = !f_CameraEnFlag;
             if (camera_flag)
             {
                 userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, IPHONE_MEDIA_VOL_DOWN);
@@ -1113,19 +1116,6 @@ void userSlave_SendIphone_HidReportProc_10ms(void)
             key_hid_type = TYPE_NULL;
             uc_key_proc_num = 0;
             key_hid_procing = IDLE;
-            // if(0 == s_camera_ing_flag)
-            // {
-            //     s_camera_ing_flag = 1;
-            //     s_camera_ing_cnt = 0;
-            //     key_hid_type = TYPE_NULL;
-            //     key_hid_procing = IDLE;
-            // }
-            // else
-            // {
-            //     key_hid_type = RIGHT_SHORT_PRESS;
-            //     s_camera_ing_flag = 0;
-            //     s_camera_ing_cnt = 0;
-            // }
         }
         break;
         case LEFT_SHORT_PRESS:
@@ -1323,7 +1313,11 @@ void userSlave_SendIphone_HidReportProc_10ms(void)
             }
             else
             {
-                key_hid_type = SWITCH_FCUS;
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
+                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
+                // key_hid_type = SWITCH_FCUS;
                 s_camera_ing_flag = 0;
                 s_camera_ing_cnt = 0;
             }
@@ -1334,25 +1328,57 @@ void userSlave_SendIphone_HidReportProc_10ms(void)
             s_ucSwitchFcusCnt++;
             switch (s_ucSwitchFcusCnt)
             {
-            case 1:
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x24, 0x3d, 0x04, 0, 0, 0, 0);
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x24, 0x3d, 0x04, 0, 0, 0, 0);
+                case 1:
+                    if(f_CameraEnFlag)
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x24, 0x40, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x24, 0x40, 0x04, 0, 0, 0, 0);
+                    }
+                    else
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x24, 0x3d, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x24, 0x3d, 0x04, 0, 0, 0, 0);
+                    }
                 break;
-            case 2:
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x25, 0x3d, 0x04, 0, 0, 0, 0);
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x25, 0x3d, 0x04, 0, 0, 0, 0);
-                break;
-            case 3:
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x26, 0x3d, 0x04, 0, 0, 0, 0);
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x26, 0x3d, 0x04, 0, 0, 0, 0);
-                break;
-            case 4:
-                s_ucSwitchFcusCnt = 0;
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x27, 0x3d, 0x04, 0, 0, 0, 0);
-                userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x27, 0x3d, 0x04, 0, 0, 0, 0);
-                break;
-            default:
-                break;
+                case 2:
+                    if(f_CameraEnFlag)
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x25, 0x40, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x25, 0x40, 0x04, 0, 0, 0, 0);
+                    }
+                    else
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x25, 0x3d, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x25, 0x3d, 0x04, 0, 0, 0, 0);
+                    }
+                    break;
+                case 3:
+                    if(f_CameraEnFlag)
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x26, 0x40, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x26, 0x40, 0x04, 0, 0, 0, 0);
+                    }
+                    else
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x26, 0x3d, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x26, 0x3d, 0x04, 0, 0, 0, 0);
+                    }
+                    break;
+                case 4:
+                    s_ucSwitchFcusCnt = 0;
+                    if(f_CameraEnFlag)
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x27, 0x40, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x27, 0x40, 0x04, 0, 0, 0, 0);
+                    }
+                    else
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x27, 0x3d, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x27, 0x3d, 0x04, 0, 0, 0, 0);
+                    }
+                    break;
+                default:
+                    break;
             }
             key_hid_type = TYPE_NULL;
             uc_key_proc_num = 0; 
@@ -1788,20 +1814,65 @@ void userSlave_SendIphone_HidReportProc_10ms(void)
         s_camera_ing_cnt++;
         if (40 <= s_camera_ing_cnt)
         {
-            // if (camera_flag)
-            // {
-            //     userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, IPHONE_MEDIA_VOL_DOWN);
-            // }
-            // else
-            // {
-            //     userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, IPHONE_MEDIA_VOL_UP);
-            // }
-            // userSlave_SendHidReportIphonNtf(UPP_ID2, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-            userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
-            userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
-            userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
-            userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
-
+            // userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
+            // userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x98, 0xE9, 0x4A, 0x04, 0, 0, 0, 0);
+            // userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
+            // userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0xA5, 0x19, 0x4F, 0x04, 0, 0, 0, 0);
+            s_ucSwitchFcusCnt++;
+            switch (s_ucSwitchFcusCnt)
+            {
+                case 1:
+                    if(f_CameraEnFlag)
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x24, 0x40, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x24, 0x40, 0x04, 0, 0, 0, 0);
+                    }
+                    else
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x24, 0x3d, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x24, 0x3d, 0x04, 0, 0, 0, 0);
+                    }
+                break;
+                case 2:
+                    if(f_CameraEnFlag)
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x25, 0x40, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x25, 0x40, 0x04, 0, 0, 0, 0);
+                    }
+                    else
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x25, 0x3d, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x25, 0x3d, 0x04, 0, 0, 0, 0);
+                    }
+                    break;
+                case 3:
+                    if(f_CameraEnFlag)
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x26, 0x40, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x26, 0x40, 0x04, 0, 0, 0, 0);
+                    }
+                    else
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x26, 0x3d, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x26, 0x3d, 0x04, 0, 0, 0, 0);
+                    }
+                    break;
+                case 4:
+                    s_ucSwitchFcusCnt = 0;
+                    if(f_CameraEnFlag)
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x27, 0x40, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x27, 0x40, 0x04, 0, 0, 0, 0);
+                    }
+                    else
+                    {
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x03, 0x00, 0x27, 0x3d, 0x04, 0, 0, 0, 0);
+                        userSlave_SendHidReportIphonNtf(UPP_ID1, 0x00, 0x00, 0x27, 0x3d, 0x04, 0, 0, 0, 0);
+                    }
+                    break;
+                default:
+                    break;
+            }
             key_hid_type = TYPE_NULL;
             uc_key_proc_num = 0;
             key_hid_procing = IDLE;

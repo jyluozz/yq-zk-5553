@@ -108,8 +108,9 @@ static inline void apps_Initialize(void)
     task_Init();
     sleepCTRL_SleepInit();                  //休眠相关变量初始化
     keyCtrl_Enable(KEY_PWR);                //电源键使能
-    taskFUN_ChangeLedType(LED_SPEED_LOW);  //使能休眠（状态灯开启，亮3秒后进入休眠）
+    taskFUN_ChangeLedType(LED_SPEED_WKUP);  //使能休眠（状态灯开启，亮3秒后进入休眠）
     // taskFUN_PowerOff();
+    // taskFUN_PowerOn();
 }
 /******************************************************************************
  * Function:
@@ -164,7 +165,8 @@ static inline void apps_SleepWakeup(void)
                 uc_sys_con_sleep_flag = false;
             keyCtrl_Enable(KEY_PWR);
             TS800X_SLEEP_FLAG_CLR();
-            task_Init();
+            task_Init(); 
+						 
         }
     }
     if ((1 == ucWkup4sFlag) && (false == uc_poweroff_flag))
@@ -183,13 +185,16 @@ static inline void apps_SleepWakeup(void)
             }
             taskFUN_ChangeLedType(LED_SPEED_TURNOFF);
         }
-        adcCtrl_init();
-        keyCtrl_HSScan();
-        if(true == key_t.sts )
+        if (userSever_GetConHandle() != 0)
         {
-            ul_DeepSleep_Cnt = 0;
-            TS800X_SLEEP_FLAG_CLR();
-            task_Init();
+            adcCtrl_init();
+            keyCtrl_HSScan();
+            if (true == key_t.sts)
+            {
+                ul_DeepSleep_Cnt = 0;
+                TS800X_SLEEP_FLAG_CLR();
+                task_Init();
+            }
         }
     }
 
