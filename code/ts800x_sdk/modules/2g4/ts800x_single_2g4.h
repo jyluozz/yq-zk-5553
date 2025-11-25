@@ -161,5 +161,10 @@ uint32_t ts2G4_Single_Get_Sync_timestamp(void);
  */
 uint32_t ts2G4_Single_Get_RxEnd_timestamp(void);
 
+/** 
+ * \brief Set the PHY divisor
+ * \param div PHY divisor value, [1:255] 
+ */
+void ts2G4_Single_set_phy_divisor(uint8_t div);
 
 #endif // TS800X_SINGLE_2G4_H

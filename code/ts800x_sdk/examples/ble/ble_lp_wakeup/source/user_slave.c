@@ -119,8 +119,8 @@ static BLE_AD_ts _ScanResData[] =
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 /******************************************************************************
  Local Function Definition
@@ -151,7 +151,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             tsBleSlave_Set_AdvData(_AdvData, 0/*ARRAY_SIZE(_AdvData)*/);
             tsBleSlave_Set_AdvScanRspData(_ScanResData, ARRAY_SIZE(_ScanResData));
             userSimpleProfile_AddSvcItems();
-            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
         case DEVEVT_READY: {
@@ -161,7 +161,10 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             LOG_I("Ble ready(%d), mac addr[%02X:%02X:%02X:%02X:%02X:%02X]", result, mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]);
 
             tsBleSlave_Set_AdvInterval(DEF_SLP_ADV_MIN_INTVL, DEF_SLP_ADV_MAX_INTVL);
+            #ifndef USER_SLEEP_BLE_OFF
             tsBleSlave_Set_AdvEnable(true);
+            #endif
+
             TS800X_SLEEP_FLAG_SET();
             break;
         }
@@ -278,7 +281,7 @@ void userSlave_Change_SleepInterval(void)
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -293,7 +296,7 @@ static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     int ret = -1;
     if (_SlaveCtrl.notifyEnable) {

@@ -99,6 +99,7 @@ static inline void apps_Initialize(void)
     /* initialize ble stack and register ble event callback */
     tsBle_Init(userSlave_DevEvt_Process, userSlave_GapEvt_Process, NULL);
     /* initialize other app peripherals */
+    
     SYS_WORKING_LED_INIT();
     BLE_CONN_LED_INIT();
 }

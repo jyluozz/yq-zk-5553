@@ -71,6 +71,7 @@ typedef struct
  * @retval
  * @return
  */
+ void user_hid_svc_clear(void);
 void userProfile_HidKB_AddSvcItems(void);
 void userProfile_HidKB_RegistCBs(GATT_WRITTEN_RES_CB_t writtenCB, GATT_READ_REQ_CB_t readCB, GATT_NOTIFY_CHANGED_CB_t changedCB);
 int userProfile_HidKB_Notify(uint32_t conn_handle, const uint8_t *data, uint16_t len);

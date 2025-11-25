@@ -42,20 +42,36 @@ extern uint16_t g_adc_vbat;
 #define ADC_SAMP_FILT_NUM         4     // 1/2/3/4
 #define ADC_SAMP_AVG_EXT          4     // max 4
 
-#define ADC_CALI_DIV1_DELTA_HI    1422
-#define ADC_CALI_DIV1_DELTA_LO    1296
-#define ADC_CALI_DIV2_DELTA_HI    1074
-#define ADC_CALI_DIV2_DELTA_LO    802
-// #define ADC_CALI_DIV3_DELTA_HI    787    //1800mV
-// #define ADC_CALI_DIV3_DELTA_LO    461    //600mV
-// #define ADC_CALI_DIV4_DELTA_HI    589    //2400mV
-// #define ADC_CALI_DIV4_DELTA_LO    403    //800mV
-#define ADC_CALI_DIV3_DELTA_HI    882     //2400mV
-#define ADC_CALI_DIV3_DELTA_LO    745    //1800mV
-#define ADC_CALI_DIV4_DELTA_HI    722     //3200mV
-#define ADC_CALI_DIV4_DELTA_LO    624     //2600mV
-#define ADC_CALI_VBAT_DELTA_HI    859
-#define ADC_CALI_VBAT_DELTA_LO    768
+#ifdef TS_ADC_FT_VER_V02
+   #define ADC_VOLT_ZOOM 1 
+#else
+   #define ADC_VOLT_ZOOM 10           
+#endif
+
+#ifdef TS_ADC_FT_VER_V02
+   #define ADC_CALI_DIV1_DELTA_HI    0
+   #define ADC_CALI_DIV1_DELTA_LO    0
+   #define ADC_CALI_DIV2_DELTA_HI    0   
+   #define ADC_CALI_DIV2_DELTA_LO    0 
+   #define ADC_CALI_DIV3_DELTA_HI    0    
+   #define ADC_CALI_DIV3_DELTA_LO    0
+   #define ADC_CALI_DIV4_DELTA_HI    0
+   #define ADC_CALI_DIV4_DELTA_LO    0
+   #define ADC_CALI_VBAT_DELTA_HI    0
+   #define ADC_CALI_VBAT_DELTA_LO    0 
+#else
+   #define ADC_CALI_DIV1_DELTA_HI    1422
+   #define ADC_CALI_DIV1_DELTA_LO    1296
+   #define ADC_CALI_DIV2_DELTA_HI    1074   
+   #define ADC_CALI_DIV2_DELTA_LO    802 
+   #define ADC_CALI_DIV3_DELTA_HI    882  
+   #define ADC_CALI_DIV3_DELTA_LO    745    
+   #define ADC_CALI_DIV4_DELTA_HI    722   
+   #define ADC_CALI_DIV4_DELTA_LO    624  
+   #define ADC_CALI_VBAT_DELTA_HI    859
+   #define ADC_CALI_VBAT_DELTA_LO    768
+#endif
+
 
 /*
 #define ADC_OTP_INTERNAL_RESISTANCE   REG_RD(0x1f803f6c)
@@ -93,15 +109,15 @@ extern uint16_t g_adc_vbat;
 #define ADC_DIV4_VALID_MIN            24500
 #define ADC_DIV4_VALID_MAX            40000
 
-// voltage *1
-#define ADC_DIV1_VOLT_VALID_MIN       (ADC_DIV1_VALID_MIN/10)
-#define ADC_DIV1_VOLT_VALID_MAX       (ADC_DIV1_VALID_MAX/10)
-#define ADC_DIV2_VOLT_VALID_MIN       (ADC_DIV2_VALID_MIN/10)
-#define ADC_DIV2_VOLT_VALID_MAX       (ADC_DIV2_VALID_MAX/10)
-#define ADC_DIV3_VOLT_VALID_MIN       (ADC_DIV3_VALID_MIN/10)
-#define ADC_DIV3_VOLT_VALID_MAX       (ADC_DIV3_VALID_MAX/10)
-#define ADC_DIV4_VOLT_VALID_MIN       (ADC_DIV4_VALID_MIN/10)
-#define ADC_DIV4_VOLT_VALID_MAX       (ADC_DIV4_VALID_MAX/10)
+// voltage *1 
+#define ADC_DIV1_VOLT_VALID_MIN       (ADC_DIV1_VALID_MIN/ADC_VOLT_ZOOM)
+#define ADC_DIV1_VOLT_VALID_MAX       (ADC_DIV1_VALID_MAX/ADC_VOLT_ZOOM)
+#define ADC_DIV2_VOLT_VALID_MIN       (ADC_DIV2_VALID_MIN/ADC_VOLT_ZOOM)
+#define ADC_DIV2_VOLT_VALID_MAX       (ADC_DIV2_VALID_MAX/ADC_VOLT_ZOOM)
+#define ADC_DIV3_VOLT_VALID_MIN       (ADC_DIV3_VALID_MIN/ADC_VOLT_ZOOM)
+#define ADC_DIV3_VOLT_VALID_MAX       (ADC_DIV3_VALID_MAX/ADC_VOLT_ZOOM)
+#define ADC_DIV4_VOLT_VALID_MIN       (ADC_DIV4_VALID_MIN/ADC_VOLT_ZOOM)
+#define ADC_DIV4_VOLT_VALID_MAX       (ADC_DIV4_VALID_MAX/ADC_VOLT_ZOOM)
 
 #define ADC_DIV1_SAMP_VALID_MIN       (1024*ADC_DIV1_VOLT_VALID_MIN/1/900)
 #define ADC_DIV1_SAMP_VALID_MAX       (1024*ADC_DIV1_VOLT_VALID_MAX/1/900)
@@ -220,8 +236,9 @@ void ADC_StartCalibrationEx(void); //校准必须要做初始化前进行
 void ts800x_LL_Adc_LDOInit(void); //ADC模块单独使用时需要将LDO供电使能，与2.4G/蓝牙模块共用时无需使能
 uint32_t ts800x_LL_Adc_GetRin(void); //ADC档位下并联电阻阻值
 void ts800x_LL_Adc_BatUpdate(void);
+uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt);//采样电压高于3.6V时，串接外部电阻得到的采样电压，换算成实际电压值。rdiv=串电阻大小(Ω)，volt=采样电压，返回值=实际电压
 uint8_t ts800x_LL_Adc_Set_Busy(uint8_t busy);
-uint32_t ts800x_LL_AdcGetRin(void);
+
 void ts800x_LL_Adc_Start_IT( TS_LL_ADC_TRIG_TYPE_te mode);
 
 #endif

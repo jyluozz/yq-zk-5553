@@ -15,6 +15,13 @@
 #include "log.h"
 #include "user_led.h"
 #include "ts800x_sleep.h"
+#include "roles/ts_ble_master.h"
+#include "pdu.h"
+//#ifdef TS_BLE_HOST_V0
+#include "host/gatt.h"
+#include "host/att.h"
+#include "v0_2_0/host/conn.h"
+//#endif
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -50,7 +57,8 @@ typedef struct
 /******************************************************************************
  Local Const Definition
  ******************************************************************************/
-
+volatile bool MTU_UpdateReq = false;
+static BLE_GATT_MTU_PARAMS_ts _MTU_Params = {0};
 /******************************************************************************
  Local Variable Definition
  ******************************************************************************/
@@ -97,12 +105,46 @@ const struct bt_data _ScanResData[] = { };
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 /******************************************************************************
  Local Function Definition
  ******************************************************************************/
+ /******************************************************************************
+ * Function:
+ * PreCondition:
+ * Input:
+ * Output:
+ * Return:
+ * Side Effects:
+ * Overview:
+ * Note:
+ ******************************************************************************/
+static void _USER_SLAVE_MTUExchangeCB(struct bt_conn *conn, uint8_t err, BLE_GATT_MTU_PARAMS_ts *params)
+{
+    if (err == 0)
+    {
+        uint16_t cur_mtu = bt_att_get_mtu((struct bt_conn *)conn);
+        LOG_I("exchange mtu ok: %d\n", (int)cur_mtu);
+    }
+    else
+    {
+        LOG_I("exchange mtu err: %d\n", (int)err);
+
+    }
+}
+void userSlave_MTU_UpdateReq(void)
+{
+    if (MTU_UpdateReq && (BLE_INVALID_CONN_HANDLE != _SlaveCtrl.connHandle)) {
+        MTU_UpdateReq = false;
+        ts800x_Set_Mtu_Max(251);
+        _MTU_Params.func = _USER_SLAVE_MTUExchangeCB;
+        uint8_t ret = bt_gatt_exchange_mtu((BLE_CONN_ts *)_SlaveCtrl.connHandle, &_MTU_Params);
+        LOG_I("mtu change res: %d", ret);
+
+    }
+}
 /******************************************************************************
  * Function:
  * PreCondition:
@@ -134,7 +176,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             // add profile
             userSimpleProfile_AddSvcItems();
             // add ble event callback function
-            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
         case DEVEVT_READY: {
@@ -173,11 +215,14 @@ void userSlave_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO
         case GAPEVT_CONNECTED: {
             BLE_CONN_LED_ON();
             _SlaveCtrl.connHandle = conn_handle;
+            MTU_UpdateReq = true;
             TS800X_SLEEP_FLAG_CLR();
             intvl_dec = 0;
             BLE_GAP_CONNNECTED_ts conn = *(BLE_GAP_CONNNECTED_ts *)gap_evt_info;
             LOG_I("connected param: itv[%d], itvmin[%d], itvmax[%d], latency[%d], timeout[%d]",
                     conn.interval, conn.intervalMin, conn.intervalMax, conn.latency, conn.timeout);
+			userSlave_MTU_UpdateReq();
+
             break;
         }
         case GAPEVT_DISCONNECTED: {
@@ -218,6 +263,7 @@ void userSlave_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO
             break;
     }
 }
+
 /******************************************************************************
  * Function:
  * PreCondition:
@@ -290,7 +336,7 @@ void userSlave_Update_ConnInterval(void)
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -305,7 +351,7 @@ static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     int ret = -1;
     if (_SlaveCtrl.notifyEnable) {

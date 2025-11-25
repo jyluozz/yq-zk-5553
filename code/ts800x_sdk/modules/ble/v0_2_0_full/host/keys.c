@@ -20,9 +20,7 @@
 
 #if defined(CONFIG_BT_SMP) && (defined(CONFIG_TEST_ROM) || !defined(CONFIG_ROM_CODE_MODE))
 
-static struct bt_keys key_pool[CONFIG_BT_MAX_PAIRED];
-
-#define BT_SETTINGS_KEY_MAX          (0x10 - 1)   //total size  < 256 bytes(one page)
+#define BT_SETTINGS_KEY_MAX          (0x10 - 1)//CONFIG_BT_MAX_PAIRED//(0x10 - 1)   //total size  < 256 bytes(one page)
 #define BT_KEYS_LIST_INFO_MAGIC_INFO (0xaabb)
 
 struct bt_storage_kv_key_list_item
@@ -54,6 +52,8 @@ struct bt_storage_kv_ccc_item
 static struct bt_storage_kv_key_list_header key_list_info;
 static struct bt_storage_kv_ccc_item ccc_item_info;
 #endif
+
+static struct bt_keys key_pool[CONFIG_BT_MAX_PAIRED];
 
 static void bt_storage_kv_init_key_pool()
 {
@@ -229,6 +229,7 @@ void bt_storage_kv_get_ccc_item_info()
 {
     int len = sizeof(ccc_item_info);
     (void)bt_storage_kv_get(KEY_INDEX_LE_CCC_ITEM, (uint8_t *)&ccc_item_info, &len);
+    // TODO log key ccc item
 }
 
 static uint8_t bt_storage_kv_find_ccc_item(uint16_t h, uint8_t id, const bt_addr_le_t *addr, uint8_t * k_idx, uint8_t * c_idx)
@@ -259,7 +260,12 @@ static uint8_t bt_storage_kv_find_ccc_item(uint16_t h, uint8_t id, const bt_addr
 
 uint8_t bt_storage_kv_is_ccc_item_set(uint16_t h, uint8_t id, const bt_addr_le_t *addr)
 {
-    return (bt_storage_kv_find_ccc_item(h, id, addr, NULL, NULL) < MAX_KV_CCC_ITEM);
+    uint8_t key_idx = 0xFF, unused_ccc_idx = 0xFF;
+    uint8_t idx = bt_storage_kv_find_ccc_item(h, id, addr, &key_idx, &unused_ccc_idx) ;
+
+    LOG_DBG("ccc item set: find idx:%d, key idx:%d, unused ccc idx:%d", idx, key_idx, unused_ccc_idx);
+    return (idx < MAX_KV_CCC_ITEM);
+//    return (bt_storage_kv_find_ccc_item(h, id, addr, NULL, NULL) < MAX_KV_CCC_ITEM);
 }
 
 void bt_storage_kv_add_ccc_item(uint16_t h, uint8_t id, const bt_addr_le_t *addr)

@@ -107,8 +107,8 @@ extern RF_2G4_PARAM_ts rf_2g4_mgr;
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 /******************************************************************************
  Local Function Definition
@@ -139,7 +139,6 @@ void tsBle_24G_Init(void)
         .channel = 60,
         .phyMode = RF_2G4_RATE_2M,  //2M: RF_2G4_RATE_2M
         .preambleLen = 2, //2M/TLW: 2
-        // .accessCode = { 0xD6, 0xBE, 0x89, 0x8E },
         .accessCode = { 0x11,0x22,0x33,0x44 },
         .accessLen = 4,
 
@@ -249,7 +248,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             // add profile
             userSimpleProfile_AddSvcItems();
             // add ble event callback function
-            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
         case DEVEVT_READY: {
@@ -500,7 +499,7 @@ void userSlave_Update_ConnInterval(void)
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -515,7 +514,7 @@ static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     int ret = -1;
     if (_SlaveCtrl.notifyEnable) {

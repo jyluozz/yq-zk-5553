@@ -119,8 +119,8 @@ static BLE_AD_ts _ScanResData[] =
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 /******************************************************************************
  Local Function Definition
@@ -151,7 +151,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             tsBleSlave_Set_AdvData(_AdvData, 0/*ARRAY_SIZE(_AdvData)*/);
             tsBleSlave_Set_AdvScanRspData(_ScanResData, ARRAY_SIZE(_ScanResData));
             userSimpleProfile_AddSvcItems();
-            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
         case DEVEVT_READY: {
@@ -159,14 +159,15 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             uint8_t mac_addr[6] = {0};
             tsBle_Get_MacAddr(addr_type, mac_addr);
             LOG_I("Ble ready(%d), mac addr[%02X:%02X:%02X:%02X:%02X:%02X]", result, mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]);
-						if(DEF_SLP_ADV_MIN_INTVL >= 3200)
-						{
-							ts800x_Sleep_Set_Pre_Wakeup_Time(60);
-							ts800x_Sleep_Update_Pre_Wakeup_Val(30);
-						}
+            if(DEF_SLP_ADV_MIN_INTVL >= 3200)
+            {
+                ts800x_Sleep_Set_Pre_Wakeup_Time(60);
+                ts800x_Sleep_Update_Pre_Wakeup_Val(30);
+            }
             tsBleSlave_Set_AdvInterval(DEF_SLP_ADV_MIN_INTVL, DEF_SLP_ADV_MAX_INTVL);
-            tsBleSlave_Set_AdvEnable(true);
+            // tsBleSlave_Set_AdvEnable(true);
             TS800X_SLEEP_FLAG_SET();
+
             break;
         }
         case DEVEVT_ADV: {
@@ -217,31 +218,6 @@ void userSlave_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO
             BLE_GAP_CONN_PARAM_UPDATED_ts param_updated = *(BLE_GAP_CONN_PARAM_UPDATED_ts *)gap_evt_info;
             LOG_I("param updated: {itv[%d], latency[%d], timeout[%d]",
                     param_updated.interval, param_updated.latency, param_updated.timeout);
-
-            // if(param_updated.interval>100)
-            // {
-            //     LOG_I("change 50");
-            //     BLE_CONN_PARAM_ts conn_param = {
-            //         .intervalMin = 30,
-            //         .intervalMax = 50,
-            //         .latency = DFT_SLP_CONN_LATENCY,
-            //         .timeout = DFT_SLP_CONN_TIMEOUT};
-
-            //     int ret = tsBle_Update_ConnParam(_SlaveCtrl.connHandle, &conn_param);
-                
-            // }
-
-            // if(param_updated.interval<100)
-            // {
-            //     LOG_I("change 800");
-            //     BLE_CONN_PARAM_ts conn_param = {
-            //         .intervalMin = 800,
-            //         .intervalMax = 800,
-            //         .latency = DFT_SLP_CONN_LATENCY,
-            //         .timeout = DFT_SLP_CONN_TIMEOUT};
-
-            //     int ret = tsBle_Update_ConnParam(_SlaveCtrl.connHandle, &conn_param);
-            // }
             break;
         }
         case GAPEVT_MTU_UPDATE: {
@@ -274,11 +250,11 @@ void userSlave_Change_SleepInterval(void)
         if(0 == tsBle_Get_ConnParam(_SlaveCtrl.connHandle, &conn_get_param))
         {
 
-            if (conn_get_param.interval < 32)
+            if (conn_get_param.interval < ENTER_SLP_CONN_INTVL)
             {
                 BLE_CONN_PARAM_ts conn_param = {
-                    .intervalMin = 32,
-                    .intervalMax = 32,
+                    .intervalMin = DFT_SLP_CONN_MIN_INTVL,
+                    .intervalMax = DFT_SLP_CONN_MAX_INTVL,
                     .latency = DFT_SLP_CONN_LATENCY,
                     .timeout = DFT_SLP_CONN_TIMEOUT
                 };
@@ -307,7 +283,7 @@ void userSlave_Change_SleepInterval(void)
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -322,7 +298,7 @@ static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     int ret = -1;
     if (_SlaveCtrl.notifyEnable) {

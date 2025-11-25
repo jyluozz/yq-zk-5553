@@ -57,8 +57,6 @@ static uint8_t dis_sw_rev[CONFIG_BT_DIS_STR_MAX] = CONFIG_BT_DIS_SW_REV_STR;
 static ssize_t read_str(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
                         uint16_t len, uint16_t offset)
 {
-    extern uint8_t uc_report_map_change_flag;
-    uc_report_map_change_flag = 1;
     return bt_gatt_attr_read(conn, attr, buf, len, offset, attr->user_data,
                              strlen(attr->user_data));
 }

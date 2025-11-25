@@ -19,14 +19,14 @@
 uint32_t adc_value = 0;
 uint32_t adc_ev_value = 0;
 uint32_t adc_ms_value = 0;
-static uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt);
+// static uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt);
 
-static uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt)
-{
-    uint64_t Rin = ts800x_LL_AdcGetRin();
-    uint32_t Vbattery = (uint64_t)volt * (Rin + rdiv) / Rin;
-    return Vbattery;  
-}
+// static uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt)
+// {
+//     uint64_t Rin = ts800x_LL_AdcGetRin();
+//     uint32_t Vbattery = (uint64_t)volt * (Rin + rdiv) / Rin;
+//     return Vbattery;  
+// }
 void adcCtrl_init(void)
 {
     ADC_StartCalibration();

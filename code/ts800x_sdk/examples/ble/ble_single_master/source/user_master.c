@@ -274,8 +274,6 @@ void userMaster_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INF
  ******************************************************************************/
 void userMaster_CmdInit(void)
 {
-    ts800x_LL_Gpio_Set_Func(TS_CMD_CTRL_UART_RX_PIN, TS_CMD_CTRL_UART_RX_FUNC);
-    ts800x_LL_Gpio_Set_Func(TS_CMD_CTRL_UART_TX_PIN, TS_CMD_CTRL_UART_TX_FUNC);
 
     CMD_UART_Config.Instance = TS_CMD_CTRL_UART_CH;
     CMD_UART_Config.Init.BaudRate = TS_CMD_CTRL_UART_BAUDRATE;
@@ -284,6 +282,10 @@ void userMaster_CmdInit(void)
     CMD_UART_Config.Init.Parity = UART_NOPARITY;
     ts800x_HAL_Uart_Init(&CMD_UART_Config);
 
+    ts800x_LL_Gpio_Init(TS_CMD_CTRL_UART_RX_PIN, TS_GPIO_MODE_INPUT_PULLUP, TS_GPIO_DRIVE_STRENTH1);
+    ts800x_LL_Gpio_Set_Func(TS_CMD_CTRL_UART_RX_PIN, TS_CMD_CTRL_UART_RX_FUNC);
+    ts800x_LL_Gpio_Set_Func(TS_CMD_CTRL_UART_TX_PIN, TS_CMD_CTRL_UART_TX_FUNC);
+    
     NVIC_EnableIRQ(TS_CMD_CTRL_UART_IQR);
     char *hw = "cmd uart init ok";
     ts800x_HAL_Uart_Transmit(&CMD_UART_Config, (uint8_t *)hw, strlen(hw), 100);
@@ -497,7 +499,7 @@ static void _USER_MASTER_ReportScanInfo(const BLE_ADDR_ts *rep_addr, int8_t rssi
             rep_addr->type, rep_addr->addr.val[0], rep_addr->addr.val[1], rep_addr->addr.val[2],
             rep_addr->addr.val[3], rep_addr->addr.val[4], rep_addr->addr.val[5],
             rssi, adv_type, buf->len);
-    LOG_HEX(buf, buf->len);
+    LOG_HEX(buf->data, buf->len);
 
 	if ((false == _MasterCtrl.readyToConn) &&
         (rep_addr->type == _MasterCtrl.connSlaveAddr.type) &&
@@ -669,7 +671,7 @@ static void _USER_MASTER_SvcDiscCB(uint32_t conn_handle, uint16_t uuid_attr_hand
 static void _USER_MASTER_Connect(BLE_ADDR_ts *slave_addr_info)
 {
     LOG_I("try to scan target slave, then connect...");
-    tsBleMaster_Set_ScanAddr(BT_ADDR_LE_RANDOM, slave_addr_info);
+    tsBleMaster_Set_ScanAddr(BT_ADDR_LE_PUBLIC, slave_addr_info);
     tsBleMaster_Set_ScanConnInterval(MASTER_CONN_MIN_INTVL, MASTER_CONN_MAX_INTVL);
     tsBleMaster_Set_ScanConnTimeout(MASTER_CONN_TIMEOUT);
     tsBleMaster_Set_Scan2Conn();

@@ -16,6 +16,7 @@
 #include "ts800x_sleep.h"
 #include "roles\ts_ble_slave.h"
 #include "led_ctrl.h"
+#include "vtimer_ctrl.h"
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -104,6 +105,7 @@ void taskFUN_PowerOff(void)
     uc_poweron_flag = false;
     tsBleSlave_Set_AdvEnable(false);
     taskFUN_Led_Deinit();
+    uc_VtimerFlag = 1;
     TS800X_SLEEP_FLAG_SET();  
 }
 

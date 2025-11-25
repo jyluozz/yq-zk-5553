@@ -29,7 +29,7 @@
 #define CLKCAL_CLK_RC32K        0       // 32K
 
 #define RCO_FREQ_DEV_XO_SU      0.9
-#define RCO_FREQ_DEV_XO_SU_INT  (RCO_FREQ_DEV_XO_SU * 100)
+#define RCO_FREQ_DEV_XO_SU_INT  ((int)(RCO_FREQ_DEV_XO_SU * 100))
 
 // func
 void ts800x_ClkCal_DelayUs(int delay_us);

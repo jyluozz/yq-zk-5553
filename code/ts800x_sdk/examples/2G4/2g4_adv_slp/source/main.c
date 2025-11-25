@@ -15,6 +15,8 @@
 #include "ts800x_single_2g4.h"
 #include "ts800x_sleep_2g4.h"
 
+#include "ts800x_ll_adc.h"
+
 /******************************************************************************
  Quote External Function Declaration
  ******************************************************************************/
@@ -42,7 +44,7 @@ void SystemInit(void);
 
 
 #ifdef TS_EN_DEEP_SLEEP_APP
-#define TS_2G4_TX_RX_RUN_ON_RAM			//if need more low power
+//#define TS_2G4_TX_RX_RUN_ON_RAM			//if need more low power
 #endif
 
 void ts800x_Set_High_Perf(uint8_t en);
@@ -156,6 +158,46 @@ uint8_t ts2G4_Sleep_Wakeup_worker(uint32_t wkup_type)
     #endif		
 }
 
+void adc_init(void)
+{
+  ADC_StartCalibration();
+
+   TS_LL_ADC_CTRL_INIT_ts ADC_init;
+
+   ADC_init.AdcDriveType = ADC_DIVIDER_PASS;  //输入分压器控制
+   ADC_init.PGA_EN = DISABLE;
+   ADC_init.GPA_Gain = 0;                     /*!< Select ADC PGA gain:0~15 * 3dbm*/
+   ADC_init.Vin_Sel = ADC_CH_GPIO2;                //输入管脚GPIO2
+   ADC_init.Avg_Value = 7;                    /*!< Select ADC average size:0~15, avg =  Avg_value 2*/
+   ADC_init.Sample_Mode = ADC_MODE_SINGLE;    /*!< Select ADC MODE, please refer to the type TS_LL_ADC_MODE_TYPE_te*/
+   ADC_init.Trig_Mode = ADC_TRIG_SOFT;
+   ADC_init.PWM_Timer = 0;                    /*!<if Trig_Mode = ADC_TRIG_PWM，compulsory*/
+   ADC_init.Clk_Delay = 0;                    /*!< Select ADC a:0~15,unit:clk number*/
+   ADC_init.Clk_Div = ADC_CLOCK_DIV8;         //推荐使用，在和ble一起工作时，不建议修改
+   ts800x_LL_Adc_Init(&ADC_init);
+   ts800x_LL_Adc_Cmd(ENABLE); // enable
+}
+//ADC采样需要避免和RF同时工作，否则影响ADC采样结果
+static void app_get_voltage()
+{
+    uint32_t sample;
+    static uint16_t adc_vbat_up_cnt = 0;
+
+	  ts800x_LL_Adc_Set_Busy(1);
+    if (30 == adc_vbat_up_cnt) //定时做一次电压电压校准
+    {
+      // 获取电源电压用做校准, 电压短时间变化不大，则不用在做ADC时进行测试校准，校准周期可以更长。
+      // 电池供电时，防止长时间运行电池电压下降，周期性调用这个函数更新电池电压用做校准，可以提高ADC采样精度
+      ts800x_LL_Adc_BatUpdate(); 
+      adc_vbat_up_cnt = 0;
+    }
+    ts800x_LL_Adc_Set_Channel(ADC_CH_GPIO2);
+
+    sample = ts800x_LL_Adc_Get_SampleAvgexp(3);
+    sample = ts800x_LL_Adc_Sample_To_Voltage(sample);
+    ts800x_LL_Adc_Set_Busy(0);
+    LOG_I("GPIO2 voltage:%d mv", sample/10);
+}
 int main(void)
 {
 
@@ -225,6 +267,8 @@ int main(void)
 			  #endif
 				#endif
 			//todo:do user app in flash
+			adc_init();
+      app_get_voltage();
 			
     }
 }

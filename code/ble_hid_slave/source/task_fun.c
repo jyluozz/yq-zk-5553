@@ -18,6 +18,7 @@
 #include "sleep_ctrl.h"
 #include "led_ctrl.h"
 #include "adc_ctrl.h"
+#include "flash_storage_manager.h"
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -25,7 +26,7 @@
 /******************************************************************************
  Quote External Variable Declaration
  ******************************************************************************/
-
+extern bool uc_EvSwitvchSts;
 /******************************************************************************
  Quote External Function Declaration
  ******************************************************************************/
@@ -99,6 +100,7 @@ static void _TASK_FUN_Time5_Init(void)
  ******************************************************************************/
 void task_Init(void)
 {
+    flash_read_recor_ddata(&uc_EvSwitvchSts);
     taskFUN_Led_Init();
     adcCtrl_init();
     _TASK_FUN_Time5_Init();
@@ -130,7 +132,6 @@ void task_main(void)
     {
         uctaskLoop_10ms = false;
 
-        // keyCtrl_HSScan();
         /* 按键扫描和处理 */
         if (true != key_t.sts)
             keyCtrl_KeyScan(&key_t);
@@ -139,17 +140,13 @@ void task_main(void)
             keyCtrl_TypeProc(key_t);
             key_t.sts = false;
         }
+
         sleepCTRL_WkupSleep(); // 开机确认流程
         taskFUN_WaitConLed();  // 开关机和广播的LED灯状态控制
+        keyCtrl_DevType();
         
         if(false == uc_poweroff_flag)
         {
-            // /** 唤醒时执行一次电池电压采集 **/
-            // if (LED_LOW_POWWER_STS != taskFUN_GetLedType())
-            // {
-            //     adcCtrl_GetVoltage();
-            // }
-
             /** notify数据处理 **/
             if (ANDROID == uc_CurConPhoneType)
                 userSlave_SendAndroid_HidReportProc_10ms(); // 安卓手机

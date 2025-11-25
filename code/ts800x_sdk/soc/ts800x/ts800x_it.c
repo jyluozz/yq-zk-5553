@@ -199,12 +199,11 @@ ATTRIBUTE_ISR __RAM_CODE_SECTION void RADIO_DMA_Handler(void)
     #endif
     #endif
 
-    #ifndef TS_OTP_ROM_USE_OTP_INIT
     #ifdef TS_EN_DEEP_SLEEP
     #ifdef TS_EN_SLEEP_TMR_CHK
     user_Sleep_SubProcess();
     #endif
-
+    #ifndef TS_OTP_ROM_USE_OTP_INIT
     // if(0x12345678 == sleep_32k_wakeup_flag)
     // {
     //     uint32_t cur_ticks = GET_CUR_TICK_US();

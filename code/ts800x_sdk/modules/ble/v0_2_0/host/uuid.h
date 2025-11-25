@@ -713,6 +713,14 @@ struct bt_uuid_128
  */
 #define BT_UUID_BAS_BATTERY_LEVEL               BT_UUID_DECLARE_16(BT_UUID_BAS_BATTERY_LEVEL_VAL)
 /**
+*  @brief BAS Characteristic Battery Power State UUID value
+*/
+#define BT_UUID_BAS_BATTERY_POWER_STATE_VAL     0x2a1a
+/**
+*  @brief BAS Characteristic Battery Power State
+*/
+#define BT_UUID_BAS_BATTERY_POWER_STATE         BT_UUID_DECLARE_16(BT_UUID_BAS_BATTERY_POWER_STATE_VAL)
+/**
  *  @brief HTS Characteristic Measurement Value UUID value
  */
 #define BT_UUID_HTS_MEASUREMENT_VAL             0x2a1c

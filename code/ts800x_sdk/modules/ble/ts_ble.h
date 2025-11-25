@@ -43,14 +43,11 @@ extern "C" {
  */
 typedef enum
 {
-    DEVEVT_INIT,        /* ble init start */
-    DEVEVT_FAIL,        /* ble init fail */
+    DEVEVT_INIT,        /* ble stack init start */
+    DEVEVT_FAIL,        /* ble stack init fail */
     DEVEVT_READY,       /* ble stack ready */
     DEVEVT_ADV,         /* ble adv state */
     DEVEVT_SCAN,        /* ble scan state */
-    // DEVEVT_CONN,        /* ble connected state */
-    // DEVEVT_DISC,        /* ble disconnected state */
-//    DEVEVT_SLP,         /* ble sleep */
 } BLE_DEV_EVT_TYPE_te;
 
 /**
@@ -98,8 +95,8 @@ typedef enum
 {
     GAPEVT_CONNECTED,           /* new connection has been established */
     GAPEVT_DISCONNECTED,        /* connection has been disconnected */
-    GAPEVT_CONN_PARAM_REQ,      /* connection parameter update request from master to slaver, the slaver can accept this param, or update new param, or disconnect */
-    GAPEVT_CONN_PARAM_UPDATED,  /* the parameters for an LE connection have been updated from slaver to master */
+    GAPEVT_CONN_PARAM_REQ,      /* connection parameter update request from master to slave, the slave can accept this param, or update new param, or disconnect */
+    GAPEVT_CONN_PARAM_UPDATED,  /* the parameters for an LE connection have been updated from slave to master */
     #if defined(CONFIG_BT_SMP)
     GAPEVT_IDENTITY_RESOLVED,   /* remote Identity Address has been resolved */
     GAPEVT_SECURITY_CHANGED,    /* The security level of a connection has changed */
@@ -191,7 +188,7 @@ typedef struct
 typedef struct
 {
   BLE_CONN_PARAM_ts *connParam;     /* Connection parameters received */
-//   bool accept;                      /* True = accept, False = reject */
+  bool accept;                      /* True = accept, False = reject */
 } BLE_GAP_CONN_PARAM_REQ_ts;
 
 /**
@@ -408,7 +405,7 @@ void tsBle_Set_Xtal_StartUp_Time(uint32_t time_us);
  * @param   dev_name - pointer to device name to write
  * @param   name_len - the len must be 6 bytes
  */
-void tsBle_Set_DevName(uint8_t *dev_name, uint8_t name_len);
+// void tsBle_Set_DevName(uint8_t *dev_name, uint8_t name_len);
 /**
  * @brief   Ble set mac addr and store in flash, addr len is 6 bytes.
  * @param   addr_type - value to addr type to write, @ref BLE_GAP_ADV_OWN_ADDR_te
@@ -510,6 +507,18 @@ void tsBle_Set_ConnScaParam(uint16_t new_sca_ppm);
  *          It must be set after ble ready event, if necessary
  */
 void tsBle_Set_ConnRxWinSize(int16_t win_size_us);
+/**
+ * @brief   Init ble default maximum MTU.
+ * @param   mtu - mtu size.
+ * @note    caller must be sure that: mm >=23 && <=517. api not check the value is valid or not
+ */
+void ts800x_Set_Mtu_Max(uint16_t mtu);
+// /**
+//  * @brief   Ble slave set latency value.
+//  * @param   lt_val - latency value.
+//  * @note    （latency + 1）*3 ≤ timeout
+//  */
+// void ts800x_Set_Local_Latency(uint8_t lt_val);
 
 #ifdef	__cplusplus
 }

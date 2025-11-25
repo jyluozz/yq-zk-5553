@@ -15,7 +15,7 @@
 #include "log.h"
 #include "user_led.h"
 #include "ts800x_vtimer.h"
-#include "fota_profile.h"
+
 #include "ts800x_config.h"
 #ifdef CONFIG_BT_SMP
 #include "smp.h"
@@ -157,8 +157,8 @@ const struct bt_data _ScanResData[] = {
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 /******************************************************************************
  Local Function Definition
@@ -191,8 +191,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             tsBleSlave_Set_AdvData(_AdvData, ARRAY_SIZE(_AdvData));
             tsBleSlave_Set_AdvScanRspData(_ScanResData, 0/*ARRAY_SIZE(_ScanResData)*/);
             userProfile_HidKB_AddSvcItems();
-            ts_fota_svc_AddSvcItems();
-            // userProfile_HidKB_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            // userProfile_HidKB_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             userProfile_HidKB_RegistCBs(NULL, NULL, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
@@ -201,7 +200,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             uint8_t mac_addr[6] = {0};
             tsBle_Get_MacAddr(addr_type, mac_addr);
             LOG_I("Ble ready(%d), mac addr[%02X:%02X:%02X:%02X:%02X:%02X]", result, mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]);
-            tsBleSlave_Set_AdvInterval(480, 480);
+
             tsBleSlave_Set_AdvEnable(true);
             #ifndef TS_SMP_SIMPLE_TEST
             bt_conn_auth_cb_register(&smp_cb);
@@ -276,11 +275,11 @@ void userSlave_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO
             struct bt_conn * conn_info = (struct bt_conn *)conn_handle;
             uint8_t  * p_addr = conn_info->le.dst.a.val;
             uint8_t  hdr[] = {0xB2, 0xC2, 0x06, p_addr[5], p_addr[4], p_addr[3], p_addr[2], p_addr[1], p_addr[0]};
-            //at_cmd_send(TS_CMD_CTRL_UART, (void *)hdr, 9);
             LOG_HEX((void *)hdr, 9);
+            user_hid_svc_clear();
             #endif
             // start next adv when disconnect, user can set new adv param before start adv
-            // tsBleSlave_Set_AdvEnable(true);
+            tsBleSlave_Set_AdvEnable(true);
             break;
         }
         case GAPEVT_CONN_PARAM_REQ: {
@@ -477,7 +476,7 @@ void hid_input_test()
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -492,7 +491,7 @@ static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     int ret = -1;
     if (_SlaveCtrl.enNotify) {
@@ -521,14 +520,3 @@ static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/bool notify_en
 /*******************************************************************************
  End of File
  ******************************************************************************/
-void userSlave_Change_SleepInterval(void)
-{
-    static uint32_t  counter = 0;
-
-    if ((_SlaveCtrl.connHandle != BLE_INVALID_CONN_HANDLE))
-    {
-        counter++;
-        if ((counter & 0xFFFF) == 0)
-            tsBle_TerminateConnection(_SlaveCtrl.connHandle, 0x13);
-    }
-}

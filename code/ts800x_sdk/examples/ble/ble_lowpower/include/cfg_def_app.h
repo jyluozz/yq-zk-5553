@@ -24,7 +24,7 @@ extern "C" {
  * @brief Debug log config
  */
 /*If the user wishes to enable log, Please open: APP_CFG_DBG_LOG*/
-// #define APP_CFG_DBG_LOG
+//#define APP_CFG_DBG_LOG
 
 #ifdef APP_CFG_DBG_LOG
 #define LOG_RTT             1
@@ -62,7 +62,7 @@ extern "C" {
 //#define TS_RAM_SAVE_24K
 
 /* open the define of UART0/1 when sleep, if uartX is enable. LOG_UART default use UART0 */
-#define TS_SAVE_UART0_REGS
+//#define TS_SAVE_UART0_REGS
 // #define TS_SAVE_UART1_REGS
 
 /*If the user wishes to enable timed wake-up sleep, Please open: TS_EN_SLEEP_TMR_CHK*/
@@ -84,7 +84,7 @@ extern "C" {
 //    #define TS_WHEN_SLEEP_GPIO_MASK    (0x337000)
 
     /* QFN24: 13,14,16,18, 20,21,22,0,1 JTAG, HIGH */
-    #define TS_UNUSED_GPIO_MASK        (0x8A9FFC)      // forever unused IO mask
+    #define TS_UNUSED_GPIO_MASK        (0xBA9FFC)      // forever unused IO mask
     #define TS_WHEN_SLEEP_GPIO_MASK    (0x356000)      // SLEEP unused IO mask
 
     /* COB: 10,12,14,15, 20, 21, 0,1 JTAG, HIGH */

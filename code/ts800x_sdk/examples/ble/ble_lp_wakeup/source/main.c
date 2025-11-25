@@ -26,6 +26,9 @@
 #include "ts800x_ll_gpio.h"
 #include "user_slave.h"
 #include "user_simple_profile.h"
+#ifdef USER_SLEEP_BLE_OFF
+#include "ts800x_vtimer.h"
+#endif
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -41,6 +44,9 @@ void SystemInit(void);
 /******************************************************************************
  Local Macro Definition
  ******************************************************************************/
+#ifdef USER_SLEEP_BLE_OFF
+VTIMER_HandleType  app_timer;     
+#endif
 
 /******************************************************************************
  Local Type Definition
@@ -62,6 +68,9 @@ static inline void apps_Process(void);
 #ifdef TS_EN_DEEP_SLEEP
 static inline void apps_SleepWakeup(void);
 #endif
+
+uint8_t no_ble_wakeup;
+
 /******************************************************************************
  Local Function Definition
  ******************************************************************************/
@@ -72,12 +81,42 @@ static inline void apps_SleepWakeup(void);
  * Output:
  * Return:
  * Side Effects:
+ * Overview: If the user needs to implement timer wake-up when BLE is not functioning
+ * Note:
+ ******************************************************************************/
+#ifdef USER_SLEEP_BLE_OFF
+static void tmr_wakeup_cb()
+{
+    //todo:vtmr wakeup todo something
+
+}
+static void start_vtmr_before_sleep(uint32_t ms)
+{
+    app_timer.callback = tmr_wakeup_cb;
+
+    ts800x_vTimer_StartTimerUs(&app_timer, ms);
+}
+static void stop_vtmr_after_wakeup(void)
+{
+    ts800x_vTimer_StopTimer(&app_timer);
+    app_timer.callback = NULL;
+}
+#endif
+/******************************************************************************
+ * Function:
+ * PreCondition:
+ * Input:
+ * Output:
+ * Return:
+ * Side Effects:
  * Overview: Initialize the required apps, and manage the apps process
  * Note:
  ******************************************************************************/
+void delay_us(uint32_t);
 int main(void)
 {
     SystemInit();
+    delay_us(2 * 1000 * 1000);
     apps_Initialize();
     apps_Process();
     while(1);
@@ -100,6 +139,8 @@ static inline void apps_Initialize(void)
     tsBle_Init(userSlave_DevEvt_Process, userSlave_GapEvt_Process, NULL);
     /* initialize other app peripherals */
     ts800x_LL_Gpio_Init(TS_GPIO_PIN2, TS_GPIO_MODE_INPUT_PULLUP, TS_GPIO_DRIVE_STRENTH3);
+	no_ble_wakeup = 1;
+		
 }
 /******************************************************************************
  * Function:
@@ -126,6 +167,12 @@ static inline void apps_Process(void)
         #endif
 
         #ifdef TS_EN_DEEP_SLEEP
+        #ifdef USER_SLEEP_BLE_OFF
+        if(no_ble_wakeup)
+        {
+                start_vtmr_before_sleep(USER_DEF_SLEEP_ELPS);
+        }
+        #endif
         TS800X_SLEEP_CHECK();
         apps_SleepWakeup();
         #endif
@@ -158,6 +205,18 @@ static inline void apps_SleepWakeup(void)
             //TS800X_SLEEP_FLAG_CLR();
         }
     }
+    #ifdef USER_SLEEP_BLE_OFF
+    if(no_ble_wakeup)
+    {
+        stop_vtmr_after_wakeup();
+        no_ble_wakeup ++;
+        if(no_ble_wakeup > 5)
+        {
+            no_ble_wakeup = 0;
+            tsBleSlave_Set_AdvEnable(true);
+        }
+    }
+    #endif
 }
 #endif
 /*******************************************************************************

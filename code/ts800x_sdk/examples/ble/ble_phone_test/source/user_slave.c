@@ -104,8 +104,8 @@ const struct bt_data _ScanResData[] = { };
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 /******************************************************************************
  Local Function Definition
@@ -148,7 +148,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             // add profile
             userSimpleProfile_AddSvcItems();
             // add ble event callback function
-            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
         case DEVEVT_READY: {
@@ -256,33 +256,9 @@ void userSlave_Update_ConnInterval(void)
     //         TS800X_SLEEP_FLAG_CLR();
     // }
      counter ++;
-    uint32_t cur_ticks = GET_CUR_TICK_US();
-    BLE_GAP_CONN_PARAM_UPDATED_ts conn_get_param;
-    tsBle_Get_ConnParam(_SlaveCtrl.connHandle,&conn_get_param);
-    if((TTL_flag == true) && (intvlchange_flag == true)&& (cur_ticks - last_tx_tm > ((conn_get_param.interval * 5000) >> 2)))//&& ((counter & 0xFF) == 0))//
-    {
-        int ret = -1;
-        intvl_led = 0xfff;
-        if (_SlaveCtrl.notifyEnable) {
-            ret = userSimpleProfile_Notify(_SlaveCtrl.connHandle, test_buf, mtu_len);
-        }
-        if(ret == 0)
-        {
-            pack_num--;
-            LOG_I("num:%d",pack_num);
-            if(pack_num == 0)
-            {
-                intvl_led = 0x7fff;
-                TTL_flag = false;
-                intvl_flag = true;
-                intvlchange_flag = false;
-                last_tx_tm =0;
-            }
+   // BLE_GAP_CONN_PARAM_UPDATED_ts conn_get_param;
+   // tsBle_Get_ConnParam(_SlaveCtrl.connHandle,&conn_get_param);
 
-        }
-        last_tx_tm = cur_ticks;
-
-    }
     if((counter & intvl_led) == 0)
     {
         ts800x_LL_Gpio_Output_Toggle(TS_GPIO_PIN9);	// SOC working
@@ -346,6 +322,30 @@ void userSlave_Update_ConnInterval(void)
             }
         }
     }
+    if((TTL_flag == true) && (intvlchange_flag == true)&& ((counter & 0xFF) == 0))//&& (cur_ticks - last_tx_tm > ((conn_get_param.interval * 5000) >> 2)))//
+    {
+        int ret = -1;
+        intvl_led = 0xfff;
+        if (_SlaveCtrl.notifyEnable) {
+            ret = userSimpleProfile_Notify(_SlaveCtrl.connHandle, test_buf, mtu_len);
+        }
+        if(ret == 0)
+        {
+            pack_num--;
+            LOG_I("num:%d",pack_num);
+            if(pack_num == 0)
+            {
+                intvl_led = 0x7fff;
+                TTL_flag = false;
+                intvl_flag = true;
+                intvlchange_flag = false;
+                last_tx_tm =0;
+            }
+
+        }
+        //last_tx_tm = cur_ticks;
+
+    }
 }
 
 /******************************************************************************
@@ -358,7 +358,7 @@ void userSlave_Update_ConnInterval(void)
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -373,7 +373,7 @@ static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
      int ret = -1;
 //     if (_SlaveCtrl.notifyEnable) {

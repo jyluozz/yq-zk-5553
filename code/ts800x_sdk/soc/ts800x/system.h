@@ -206,6 +206,13 @@ do \
 
 #define GET_CUR_TICK_US()       (REG_RD(0x42000104))
 
+#define SYSTEM_SW_RESET()       \
+do                              \
+{                               \
+    REG_WRT(0x40000008, 1);     \
+    __WFI();                    \
+} while(0)
+
 uint32_t system_Enter_Critical(void);
 void system_Exit_Critical(uint32_t prev_stat);
 

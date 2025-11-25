@@ -1,195 +1,0 @@
-Dependencies for Project 'adc', Target 'adc': (DO NOT MODIFY !)
-CompilerVersion: 6140000::V6.14::ARMCLANG
-F (..\main.c)(0x680890B8)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/main.o -MD)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdio.h)(0x5DDFFD72)
-I (..\..\adc\cfg_def_app.h)(0x68088F5E)
-I (..\..\..\..\soc\ts800x\ts800x.h)(0x67F79872)
-I (..\..\..\..\soc\ts800x\ts800x_config.h)(0x6808E3F0)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stddef.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdint.h)(0x5DDFFD72)
-I (..\..\..\..\soc\m0\cpu_cm0.h)(0x680893E2)
-I (..\..\..\..\soc\m0\core_cm0plus.h)(0x676A559C)
-I (..\..\..\..\soc\m0\cmsis_version.h)(0x66861CAA)
-I (..\..\..\..\soc\m0\cmsis_compiler.h)(0x6686195A)
-I (..\..\..\..\soc\m0\cmsis_armclang.h)(0x649D3F96)
-I (..\..\..\..\soc\ts800x\system.h)(0x67F786CE)
-I (..\..\..\..\modules\debug\log.h)(0x67683204)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdbool.h)(0x5DDFFD72)
-I (..\..\..\..\modules\debug\uart_dbg.h)(0x6760FA12)
-I (..\..\..\..\modules\drv\ts800x_ll_gpio.h)(0x68089904)
-I (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)
-I (..\..\..\..\modules\drv\ts800x_hal_uart.h)(0x67E0FE3C)
-I (..\..\..\..\modules\drv\ts800x_hal_systick.h)(0x67613DFE)
-I (..\..\..\..\modules\drv\ts800x_ll_adc.h)(0x6808991C)
-I (..\..\..\..\soc\ts800x\ts800x_otp_cfg.h)(0x680894B4)
-F (..\system_ts800x.c)(0x68089D64)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/system_ts800x.o -MD)
-I (..\..\adc\cfg_def_app.h)(0x68088F5E)
-I (..\..\..\..\soc\ts800x\ts800x.h)(0x67F79872)
-I (..\..\..\..\soc\ts800x\ts800x_config.h)(0x6808E3F0)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stddef.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdint.h)(0x5DDFFD72)
-I (..\..\..\..\soc\m0\cpu_cm0.h)(0x680893E2)
-I (..\..\..\..\soc\m0\core_cm0plus.h)(0x676A559C)
-I (..\..\..\..\soc\m0\cmsis_version.h)(0x66861CAA)
-I (..\..\..\..\soc\m0\cmsis_compiler.h)(0x6686195A)
-I (..\..\..\..\soc\m0\cmsis_armclang.h)(0x649D3F96)
-I (..\..\..\..\soc\ts800x\system.h)(0x67F786CE)
-I (..\..\..\..\modules\debug\log.h)(0x67683204)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdbool.h)(0x5DDFFD72)
-I (..\..\..\..\modules\debug\uart_dbg.h)(0x6760FA12)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdio.h)(0x5DDFFD72)
-I (..\..\..\..\modules\drv\ts800x_ll_gpio.h)(0x68089904)
-I (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)
-I (..\..\..\..\modules\drv\ts800x_hal_uart.h)(0x67E0FE3C)
-I (..\..\..\..\modules\drv\ts800x_hal_systick.h)(0x67613DFE)
-F (..\ts8001_it.c)(0x67DD187C)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/ts8001_it.o -MD)
-I (..\..\..\..\modules\drv\ts800x_hal_systick.h)(0x67613DFE)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdint.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdbool.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (..\..\adc\cfg_def_app.h)(0x68088F5E)
-I (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)
-I (..\..\..\..\soc\ts800x\ts800x.h)(0x67F79872)
-I (..\..\..\..\soc\ts800x\ts800x_config.h)(0x6808E3F0)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stddef.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-I (..\..\..\..\soc\m0\cpu_cm0.h)(0x680893E2)
-I (..\..\..\..\soc\m0\core_cm0plus.h)(0x676A559C)
-I (..\..\..\..\soc\m0\cmsis_version.h)(0x66861CAA)
-I (..\..\..\..\soc\m0\cmsis_compiler.h)(0x6686195A)
-I (..\..\..\..\soc\m0\cmsis_armclang.h)(0x649D3F96)
-I (..\..\..\..\soc\ts800x\system.h)(0x67F786CE)
-F (..\..\..\..\soc\ts800x\platform\keil\ts800x_startup.s)(0x681069DE)(--target=arm-arm-none-eabi -mcpu=cortex-m0plus -masm=auto -c-mlittle-endian -gdwarf-3-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-Wa,armasm,--pd,"__UVISION_VERSION SETA 530" -Wa,armasm,--pd,"TS800X SETA 1" -Wa,armasm,--pd,"_RTE_ SETA 1"-o ./objects/ts800x_startup.o)
-F (..\..\..\..\modules\drv\ts800x_hal_uart.c)(0x68089960)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/ts800x_hal_uart.o -MD)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdio.h)(0x5DDFFD72)
-I (..\..\..\..\modules\drv\ts800x_hal_uart.h)(0x67E0FE3C)
-I (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)
-I (..\..\..\..\soc\ts800x\ts800x.h)(0x67F79872)
-I (..\..\..\..\soc\ts800x\ts800x_config.h)(0x6808E3F0)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stddef.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdint.h)(0x5DDFFD72)
-I (..\..\adc\cfg_def_app.h)(0x68088F5E)
-I (..\..\..\..\soc\m0\cpu_cm0.h)(0x680893E2)
-I (..\..\..\..\soc\m0\core_cm0plus.h)(0x676A559C)
-I (..\..\..\..\soc\m0\cmsis_version.h)(0x66861CAA)
-I (..\..\..\..\soc\m0\cmsis_compiler.h)(0x6686195A)
-I (..\..\..\..\soc\m0\cmsis_armclang.h)(0x649D3F96)
-I (..\..\..\..\soc\ts800x\system.h)(0x67F786CE)
-I (..\..\..\..\modules\drv\ts800x_hal_systick.h)(0x67613DFE)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdbool.h)(0x5DDFFD72)
-F (..\..\..\..\modules\drv\ts800x_hal_uart.h)(0x67E0FE3C)()
-F (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)()
-F (..\..\..\..\modules\drv\ts800x_ll_gpio.c)(0x680898FC)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/ts800x_ll_gpio.o -MD)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdint.h)(0x5DDFFD72)
-I (..\..\..\..\modules\drv\ts800x_ll_gpio.h)(0x68089904)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdbool.h)(0x5DDFFD72)
-I (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)
-I (..\..\..\..\soc\ts800x\ts800x.h)(0x67F79872)
-I (..\..\..\..\soc\ts800x\ts800x_config.h)(0x6808E3F0)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stddef.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-I (..\..\adc\cfg_def_app.h)(0x68088F5E)
-I (..\..\..\..\soc\m0\cpu_cm0.h)(0x680893E2)
-I (..\..\..\..\soc\m0\core_cm0plus.h)(0x676A559C)
-I (..\..\..\..\soc\m0\cmsis_version.h)(0x66861CAA)
-I (..\..\..\..\soc\m0\cmsis_compiler.h)(0x6686195A)
-I (..\..\..\..\soc\m0\cmsis_armclang.h)(0x649D3F96)
-I (..\..\..\..\soc\ts800x\system.h)(0x67F786CE)
-F (..\..\..\..\modules\drv\ts800x_ll_gpio.h)(0x68089904)()
-F (..\..\..\..\modules\drv\ts800x_ll_adc.c)(0x68089952)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/ts800x_ll_adc.o -MD)
-I (..\..\..\..\modules\drv\ts800x_ll_adc.h)(0x6808991C)
-I (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)
-I (..\..\..\..\soc\ts800x\ts800x.h)(0x67F79872)
-I (..\..\..\..\soc\ts800x\ts800x_config.h)(0x6808E3F0)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stddef.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdint.h)(0x5DDFFD72)
-I (..\..\adc\cfg_def_app.h)(0x68088F5E)
-I (..\..\..\..\soc\m0\cpu_cm0.h)(0x680893E2)
-I (..\..\..\..\soc\m0\core_cm0plus.h)(0x676A559C)
-I (..\..\..\..\soc\m0\cmsis_version.h)(0x66861CAA)
-I (..\..\..\..\soc\m0\cmsis_compiler.h)(0x6686195A)
-I (..\..\..\..\soc\m0\cmsis_armclang.h)(0x649D3F96)
-I (..\..\..\..\soc\ts800x\system.h)(0x67F786CE)
-I (..\..\..\..\soc\ts800x\ts800x_otp_cfg.h)(0x680894B4)
-F (..\..\..\..\modules\drv\ts800x_ll_adc.h)(0x6808991C)()
-F (..\..\..\..\modules\drv\ts800x_hal_systick.c)(0x6808A6EA)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/ts800x_hal_systick.o -MD)
-I (..\..\..\..\modules\drv\ts800x_hal_systick.h)(0x67613DFE)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdint.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdbool.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (..\..\adc\cfg_def_app.h)(0x68088F5E)
-I (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)
-I (..\..\..\..\soc\ts800x\ts800x.h)(0x67F79872)
-I (..\..\..\..\soc\ts800x\ts800x_config.h)(0x6808E3F0)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stddef.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-I (..\..\..\..\soc\m0\cpu_cm0.h)(0x680893E2)
-I (..\..\..\..\soc\m0\core_cm0plus.h)(0x676A559C)
-I (..\..\..\..\soc\m0\cmsis_version.h)(0x66861CAA)
-I (..\..\..\..\soc\m0\cmsis_compiler.h)(0x6686195A)
-I (..\..\..\..\soc\m0\cmsis_armclang.h)(0x649D3F96)
-I (..\..\..\..\soc\ts800x\system.h)(0x67F786CE)
-F (..\..\..\..\modules\drv\ts800x_hal_systick.h)(0x67613DFE)()
-F (..\..\..\..\modules\debug\log.c)(0x68089984)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/log.o -MD)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdio.h)(0x5DDFFD72)
-I (..\..\..\..\modules\debug\log.h)(0x67683204)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdbool.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdint.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stddef.h)(0x5DDFFD72)
-I (..\..\adc\cfg_def_app.h)(0x68088F5E)
-I (..\..\..\..\modules\debug\uart_dbg.h)(0x6760FA12)
-I (..\..\..\..\modules\drv\ts800x_ll_gpio.h)(0x68089904)
-I (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)
-I (..\..\..\..\soc\ts800x\ts800x.h)(0x67F79872)
-I (..\..\..\..\soc\ts800x\ts800x_config.h)(0x6808E3F0)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-I (..\..\..\..\soc\m0\cpu_cm0.h)(0x680893E2)
-I (..\..\..\..\soc\m0\core_cm0plus.h)(0x676A559C)
-I (..\..\..\..\soc\m0\cmsis_version.h)(0x66861CAA)
-I (..\..\..\..\soc\m0\cmsis_compiler.h)(0x6686195A)
-I (..\..\..\..\soc\m0\cmsis_armclang.h)(0x649D3F96)
-I (..\..\..\..\soc\ts800x\system.h)(0x67F786CE)
-I (..\..\..\..\modules\drv\ts800x_hal_uart.h)(0x67E0FE3C)
-I (..\..\..\..\modules\drv\ts800x_hal_systick.h)(0x67613DFE)
-F (..\..\..\..\modules\debug\RTT\SEGGER_RTT.c)(0x67C6F0BE)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/segger_rtt.o -MD)
-I (..\..\..\..\modules\debug\RTT\SEGGER_RTT.h)(0x66E52D14)
-I (..\..\..\..\modules\debug\RTT\SEGGER_RTT_Conf.h)(0x6760FB6E)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-F (..\..\..\..\modules\debug\RTT\SEGGER_RTT_printf.c)(0x67244D78)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/segger_rtt_printf.o -MD)
-I (..\..\..\..\modules\debug\RTT\SEGGER_RTT.h)(0x66E52D14)
-I (..\..\..\..\modules\debug\RTT\SEGGER_RTT_Conf.h)(0x6760FB6E)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdlib.h)(0x5DDFFD6A)
-F (..\..\..\..\modules\debug\uart_dbg.c)(0x676166F0)(-xc -std=c11 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-mlittle-endian -gdwarf-3 -O1 -ffunction-sections -I ../../adc -I ../../../../soc/m0 -I ../../../../soc/ts800x -I ../../../../modules/drv -I ../../../../modules/debug -I ../../../../modules/debug/RTT-I./RTE/_adc-IC:/Users/li157/AppData/Local/Arm/Packs/TechStorm/DFP/1.0.0/Device/ARM/ARMCM0/Include-ID:/s_app_install/2.keil/534/ARM/CMSIS/Include-D__UVISION_VERSION="530" -DTS800X -D_RTE_-o ./objects/uart_dbg.o -MD)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdarg.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\string.h)(0x5DDFFD6C)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdint.h)(0x5DDFFD72)
-I (..\..\..\..\modules\debug\uart_dbg.h)(0x6760FA12)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdio.h)(0x5DDFFD72)
-I (..\..\..\..\modules\debug\log.h)(0x67683204)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stdbool.h)(0x5DDFFD72)
-I (D:\s_app_install\2.keil\534\ARM\ARMCLANG\include\stddef.h)(0x5DDFFD72)
-I (..\..\adc\cfg_def_app.h)(0x68088F5E)
-I (..\..\..\..\modules\drv\ts800x_ll_gpio.h)(0x68089904)
-I (..\..\..\..\modules\drv\ts800x_hal_def.h)(0x67E0FE12)
-I (..\..\..\..\soc\ts800x\ts800x.h)(0x67F79872)
-I (..\..\..\..\soc\ts800x\ts800x_config.h)(0x6808E3F0)
-I (..\..\..\..\soc\m0\cpu_cm0.h)(0x680893E2)
-I (..\..\..\..\soc\m0\core_cm0plus.h)(0x676A559C)
-I (..\..\..\..\soc\m0\cmsis_version.h)(0x66861CAA)
-I (..\..\..\..\soc\m0\cmsis_compiler.h)(0x6686195A)
-I (..\..\..\..\soc\m0\cmsis_armclang.h)(0x649D3F96)
-I (..\..\..\..\soc\ts800x\system.h)(0x67F786CE)
-I (..\..\..\..\modules\drv\ts800x_hal_uart.h)(0x67E0FE3C)
-I (..\..\..\..\modules\drv\ts800x_hal_systick.h)(0x67613DFE)

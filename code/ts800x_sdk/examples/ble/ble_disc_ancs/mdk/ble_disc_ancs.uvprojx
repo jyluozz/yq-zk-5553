@@ -10,7 +10,7 @@
       <TargetName>ble_disc_ancs</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
-      <pCCUsed>6140000::V6.14::ARMCLANG</pCCUsed>
+      <pCCUsed>6190000::V6.19::ARMCLANG</pCCUsed>
       <uAC6>1</uAC6>
       <TargetOption>
         <TargetCommonOption>
@@ -186,6 +186,7 @@
             <RvdsVP>0</RvdsVP>
             <RvdsMve>0</RvdsMve>
             <RvdsCdeCp>0</RvdsCdeCp>
+            <nBranchProt>0</nBranchProt>
             <hadIRAM2>1</hadIRAM2>
             <hadIROM2>0</hadIROM2>
             <StupSel>8</StupSel>
@@ -449,14 +450,14 @@
           <GroupName>lib</GroupName>
           <Files>
             <File>
-              <FileName>ts_ble_stack.a</FileName>
-              <FileType>3</FileType>
-              <FilePath>..\..\..\..\modules\ble\v0_2_0\lib\ts_ble_stack.a</FilePath>
-            </File>
-            <File>
               <FileName>ts800x_lib.lib</FileName>
               <FileType>4</FileType>
               <FilePath>..\..\..\..\soc\ts800x\lib\ts800x_lib.lib</FilePath>
+            </File>
+            <File>
+              <FileName>ts_ble_stack_latency.a</FileName>
+              <FileType>3</FileType>
+              <FilePath>..\..\..\..\modules\ble\v0_2_0\lib\ts_ble_stack_latency.a</FilePath>
             </File>
           </Files>
         </Group>
@@ -859,13 +860,8 @@
     <Layers>
       <Layer>
         <LayName>ble_loopback</LayName>
-        <LayDesc></LayDesc>
-        <LayUrl></LayUrl>
-        <LayKeys></LayKeys>
-        <LayCat></LayCat>
-        <LayLic></LayLic>
-        <LayTarg>0</LayTarg>
         <LayPrjMark>1</LayPrjMark>
+        <LayTitle>ble_disc_ancs</LayTitle>
       </Layer>
     </Layers>
   </LayerInfo>

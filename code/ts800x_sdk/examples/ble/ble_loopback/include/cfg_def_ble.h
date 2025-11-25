@@ -31,7 +31,7 @@ extern "C" {
  */
 #define BLE_CFG_ROLE_MASTER     0x01
 #define BLE_CFG_ROLE_SALVE      0x02
-#define BLE_CFG_ROLE_TYPE       (BLE_CFG_ROLE_SALVE)
+#define BLE_CFG_ROLE_TYPE       (BLE_CFG_ROLE_SALVE | BLE_CFG_ROLE_MASTER)
 
 /**
  * @brief Ble max number of services

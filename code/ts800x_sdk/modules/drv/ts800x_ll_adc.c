@@ -27,6 +27,59 @@ uint16_t g_adc_vbat = 0;  //用于存储电池电压
 const int16_t adc_batvoltoffset[] = {-245, -104, -18, 27, 34, 53, 51, 41, 24, -3, -7, -19, -41, -51, -68, -91};
 // div
 const int16_t adc_div0_offset[][16] = {{-120,-76,-52,-37,-28,-21,-17,-13,-10,-8,-6,-4,-4,-2,-1,0,}};
+#ifdef TS_ADC_FT_VER_V02
+    const int16_t adc_div1_offset[][16] = 
+    {
+        {-230,-142,-91,-63,-45,-33,-23,-17,-11,-7,-3,-1,3,5,5,7,},
+        {-229,-141,-92,-64,-46,-34,-24,-18,-14,-10,-6,-2,0,2,4,4,},
+        {-222,-136,-89,-61,-45,-33,-25,-17,-13,-9,-7,-3,-1,1,3,3,},
+        {-211,-129,-84,-58,-42,-30,-22,-16,-12,-8,-6,-4,-2,0,2,2,},
+        {-194,-115,-75,-51,-37,-27,-21,-15,-11,-9,-5,-3,-3,-1,1,1,},
+        {-159,-94,-60,-40,-30,-22,-16,-12,-10,-8,-6,-4,-2,0,0,0,},
+        {-99,-59,-37,-25,-17,-13,-11,-9,-7,-5,-5,-3,-3,-1,-1,-1,},
+        {-20,-14,-8,-6,-4,-2,-2,-2,-2,0,0,0,0,0,0,0,},
+        {27,39,25,17,11,9,7,5,3,3,3,1,1,1,1,1,},
+        {-18,62,66,44,30,20,14,10,8,6,4,2,2,0,0,0,},
+        {-71,27,77,77,55,37,25,17,13,9,5,3,3,1,-1,-1,},
+        {-104,-8,50,80,80,60,42,28,20,14,8,6,2,0,-2,-2,},
+        {-128,-33,23,59,81,83,63,45,31,21,15,9,5,3,1,-1,},
+        {-147,-52,4,38,64,80,82,66,46,28,22,16,10,6,2,0,},
+        {-162,-69,-13,21,45,63,77,79,65,47,33,21,15,9,3,-1,},
+        {-175,-82,-26,8,30,48,62,72,76,64,46,32,22,14,8,2,},
+    };
+    const int16_t adc_div2_offset[][16] = 
+    {
+        {-215,-73,14,59,68,53,41,32,26,23,20,17,14,14,14,14,},
+        {-246,-105,-20,28,61,67,55,40,28,22,16,13,13,10,7,7,},
+        {-271,-133,-48,0,33,57,66,51,36,24,18,12,6,3,3,0,},
+        {-293,-155,-73,-22,11,35,53,62,50,35,23,14,8,2,-1,-4,},
+        {-312,-174,-92,-44,-8,16,34,49,55,46,31,16,7,1,-5,-8,},
+        {-331,-193,-111,-63,-30,-6,12,27,39,45,39,24,12,0,-6,-12,},
+        {-323,-209,-130,-79,-49,-22,-4,11,23,32,38,32,17,5,-4,-13,},
+        {-323,-228,-150,-98,-65,-41,-23,-8,4,13,22,28,25,10,-2,-14,},
+        {-323,-244,-163,-114,-81,-57,-39,-24,-12,0,9,15,21,18,6,-9,},
+        {-323,-278,-182,-130,-97,-73,-55,-40,-28,-19,-10,-1,5,11,8,-4,},
+        {-323,-499,-210,-143,-110,-86,-68,-53,-41,-32,-23,-14,-8,-2,1,1,},
+        {-323,-1066,-425,-175,-126,-99,-81,-66,-54,-45,-36,-30,-21,-15,-9,-6,},
+        {-323,-1820,-989,-386,-157,-118,-100,-85,-73,-61,-52,-46,-37,-31,-28,-22,},
+        {-323,-2659,-1722,-942,-363,-146,-113,-98,-86,-74,-65,-59,-50,-44,-41,-35,},
+    };
+    const int16_t adc_div3_offset[][16] = 
+    {
+        {-24,-24,-24,-24,-24,-120,-96,-76,-64,-48,-40,-28,-20,-12,-8,-8,},
+        {-16,-16,-16,-16,-16,-16,-96,-76,-60,-48,-36,-28,-20,-12,-4,0,},
+        {-8,-8,-8,-8,-8,-8,-8,-76,-60,-48,-36,-28,-20,-12,-4,0,},
+        {0,0,0,0,0,0,0,0,-60,-48,-36,-28,-20,-12,-4,0,},
+        {8,8,8,8,8,8,8,8,8,-48,-36,-28,-20,-12,-4,0,},
+        {16,16,16,16,16,16,16,16,16,16,-36,-28,-20,-12,-4,0,},
+        {24,24,24,24,24,24,24,24,24,24,24,-28,-20,-12,-4,0,},
+        {32,32,32,32,32,32,32,32,32,32,32,32,-16,-8,0,4,},
+        {40,40,40,40,40,40,40,40,40,40,40,40,40,-8,-4,4,},
+        {48,48,48,48,48,48,48,48,48,48,48,48,48,48,-4,4,},
+        {56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,4,}
+    };
+
+#else
 const int16_t adc_div1_offset[][16] =
 {
 {-234,-146,-95,-67,-49,-37,-27,-21,-15,-11,-7,-5,-1,1,1,3,},
@@ -78,6 +131,7 @@ const int16_t adc_div3_offset[][16] =
 {44,44,44,44,44,44,44,44,44,44,44,44,44,44,-8,0,},
 {51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,-1,}
 };
+#endif
 // array
 const int16_t (*adc_ofst_array[4])[] = {
     adc_div0_offset,
@@ -241,7 +295,7 @@ uint16_t ts800x_LL_Adc_Get_Voltage(void)
         a = g_adc_vbat_a;
         b = g_adc_vbat_b;
         // voltage calibration
-        volt = ((samp*a + b)*10)>>ADC_CALI_ZOOM_SHIFT;
+        volt = ((samp*a + b)*ADC_VOLT_ZOOM)>>ADC_CALI_ZOOM_SHIFT;
         volt = ADC_InternalSearchBATVoltageOffset(volt);
         return volt;
     }
@@ -262,7 +316,7 @@ uint16_t ts800x_LL_Adc_Get_Voltage(void)
             b = g_adc_div4_b;
         }
         // voltage calibration
-        volt = ((samp*a + b)*10)>>ADC_CALI_ZOOM_SHIFT;
+        volt = ((samp*a + b)*ADC_VOLT_ZOOM)>>ADC_CALI_ZOOM_SHIFT;
         volt = ADC_InternalSearchVoltageOffset(volt, div_sel);
         if ((div_sel != 0) && (vip_sel == ADC_CH_GPIO15)){
             volt = volt*1000/995;
@@ -503,7 +557,7 @@ uint16_t ts800x_LL_Adc_Sample_To_Voltage(uint32_t d)
     //volt = (((samp*a) + (b<<ADC_SAMP_AVG_EXT))*10)>>(ADC_CALI_ZOOM_SHIFT+ADC_SAMP_AVG_EXT);
     volt = samp*a;
     volt += (b << ADC_SAMP_AVG_EXT);
-    volt *= 10;
+    volt *= ADC_VOLT_ZOOM;
     volt >>= (ADC_CALI_ZOOM_SHIFT + ADC_SAMP_AVG_EXT);
     volt = ADC_InternalSearchVoltageOffset(volt, div_sel);
     if ((div_sel != 0) && (vip_gp15 == 1)){
@@ -648,17 +702,37 @@ static int ADC_InternalCalibrationOneRangeEx(int32_t * a, int32_t * b, uint32_t 
 static void ADC_InternalParseVoltageSample(uint32_t d, uint32_t sd, uint32_t *v, uint32_t *s)
 {
     uint32_t tv, ts;
+#ifdef TS_ADC_FT_VER_V02
     // voltage
-    tv = (d >> 0) & 0xfff; // 12-bit
-    tv *= ADC_FIX_COEF;
+    if(((d >> 15) & 1)== 0){
+        tv = (d >> 0) & 0x7fff; // 15-bit
+        tv *= ADC_FIX_COEF;
+    }
+    else{ 
+        tv = (d >> 0) & 0xfff; // 12-bit
+        tv *= (ADC_FIX_COEF * 10);
+    }
     // sample
-    if((((d >> 14) & 1) == 1) && (((d >> 30) & 1) == 0)){ // 14-bit, already extend 4-bit
+    if((((d >> 30) & 1) == 0)){ // 14-bit, already extend 4-bit
         ts = (d >> 16) & 0x3fff;
         ts *= (ADC_FIX_COEF/16);
     } else { // 10-bit
         ts = (d >> 16) & 0x3ff;
         ts *= ADC_FIX_COEF;
     }
+#else
+    // voltage
+    tv = (d >> 0) & 0xfff; // 12-bit
+    tv *= GPADC_FIX_COEF;
+    // sample
+    if((((d >> 14) & 1) == 1) && (((d >> 30) & 1) == 0)){ // 14-bit, already extend 4-bit
+        ts = (d >> 16) & 0x3fff;
+        ts *= (GPADC_FIX_COEF/16);
+    } else { // 10-bit
+        ts = (d >> 16) & 0x3ff;
+        ts *= GPADC_FIX_COEF;
+    }
+#endif
     // return
     *v = tv;
     *s = ts + sd;
@@ -747,7 +821,7 @@ void ts800x_LL_Adc_BatUpdate(void)
         b = g_adc_vbat_b;
 
         // voltage calibration
-        volt = ((samp*a + b)*10)>>ADC_CALI_ZOOM_SHIFT;
+        volt = ((samp*a + b)*ADC_VOLT_ZOOM)>>ADC_CALI_ZOOM_SHIFT;
 
         // Vbat voltage calibration
         volt = ADC_InternalSearchBATVoltageOffset(volt);
@@ -857,4 +931,11 @@ void ts800x_LL_Adc_LDOInit(void)
 uint32_t ts800x_LL_AdcGetRin(void)
 {
     return ADC_OTP_INTERNAL_RESISTANCE;
+}
+
+uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt)
+{
+    uint64_t Rin = ts800x_LL_AdcGetRin();
+    uint32_t Vbattery = (uint64_t)volt * (Rin + rdiv) / Rin;
+    return Vbattery;  
 }

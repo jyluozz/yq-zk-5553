@@ -98,8 +98,8 @@ static inline void apps_Initialize(void)
     /* initialize ble stack and register ble event callback */
     tsBle_Init(userSlave_DevEvt_Process, userSlave_GapEvt_Process, NULL);
     /* initialize other app peripherals */
-    // SYS_WORKING_LED_INIT();
-    // BLE_CONN_LED_INIT();
+    SYS_WORKING_LED_INIT();
+    BLE_CONN_LED_INIT();
 }
 /******************************************************************************
  * Function:
@@ -119,9 +119,9 @@ static inline void apps_Process(void)
 
         /* TODO other apps process except ble process as flow */
         /* Note: The running time of all tasks cannot exceed the BLE event interval */
-        // sysWorking_LedBlink();
-        userSlave_Change_SleepInterval();
-#ifdef TS_EN_WDG
+        sysWorking_LedBlink();
+
+        #ifdef TS_EN_WDG
         FEED_WTD(TS_FEED_WDG_TIME);
         #endif
 

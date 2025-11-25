@@ -458,6 +458,16 @@
               <FileType>5</FileType>
               <FilePath>..\..\..\..\modules\drv\ts800x_hal_systick.h</FilePath>
             </File>
+            <File>
+              <FileName>ts800x_ll_adc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\..\modules\drv\ts800x_ll_adc.c</FilePath>
+            </File>
+            <File>
+              <FileName>ts800x_ll_adc.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\..\..\modules\drv\ts800x_ll_adc.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

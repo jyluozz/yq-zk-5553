@@ -1,182 +1,182 @@
-T61CC 000:007.064   SEGGER J-Link V7.96s Log File
-T61CC 000:007.265   DLL Compiled: Jul  4 2024 18:13:37
-T61CC 000:007.287   Logging started @ 2025-10-20 07:38
-T61CC 000:007.307   Process: D:\s_app_install\2.keil\534\UV4\UV4.exe
-T61CC 000:007.329 - 7.325ms
-T61CC 000:007.353 JLINK_SetWarnOutHandler(...)
-T61CC 000:007.372 - 0.021ms
-T61CC 000:007.397 JLINK_OpenEx(...)
-T61CC 000:009.616   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
-T61CC 000:011.046   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
-T61CC 000:013.676   Hardware: V7.00
-T61CC 000:013.717   S/N: 20090928
-T61CC 000:013.746   OEM: SEGGER
-T61CC 000:013.776   Feature(s): JFlash
-T61CC 000:014.347   Bootloader: (Could not read)
-T61CC 000:015.711   TELNET listener socket opened on port 19021
-T61CC 000:015.986   WEBSRV WEBSRV_Init(): Starting webserver thread(s)
-T61CC 000:016.170   WEBSRV Webserver running on local port 19080
-T61CC 000:016.398   Looking for J-Link GUI Server exe at: D:\s_app_install\2.keil\534\ARM\Segger\JLinkGUIServer.exe
-T61CC 000:016.613   Looking for J-Link GUI Server exe at: C:\Program Files\SEGGER\JLink\JLinkGUIServer.exe
-T61CC 000:016.702   Forking J-Link GUI Server: C:\Program Files\SEGGER\JLink\JLinkGUIServer.exe
-T61CC 000:054.716   J-Link GUI Server info: "J-Link GUI server V7.96s "
-T61CC 000:063.792 - 56.390ms returns "O.K."
-T61CC 000:063.857 JLINK_GetEmuCaps()
-T61CC 000:063.884 - 0.024ms returns 0x88EA5833
-T61CC 000:063.911 JLINK_TIF_GetAvailable(...)
-T61CC 000:064.312 - 0.400ms
-T61CC 000:064.368 JLINK_SetErrorOutHandler(...)
-T61CC 000:064.391 - 0.023ms
-T61CC 000:064.452 JLINK_ExecCommand("ProjectFile = "D:\b_yqsemi\1_ts8001_sdk\ts8801_sdk_sulotion\ing\中科点赞器2\SmallRing-WR-08\code\ble_hid_slave\mdk\JLinkSettings.ini"", ...). 
-T61CC 000:081.968   Ref file found at: D:\s_app_install\2.keil\534\ARM\Segger\JLinkDevices.ref
-T61CC 000:082.260   XML referenced by ref file: C:\Program Files\SEGGER\JLink\JLinkDevices.xml
-T61CC 000:083.783   C:\Program Files\SEGGER\JLink\JLinkDevices.xml evaluated successfully.
-T61CC 000:083.821     Device entry created:  LE501X
-T61CC 000:083.850       ChipInfo:
-T61CC 000:083.884         Vendor:          LinkedSemi
-T61CC 000:083.918         Name:            LE501X
-T61CC 000:083.953         Core:            JLINK_CORE_CORTEX_M0
-T61CC 000:083.986         WorkRAMAddr:     0x20000000
-T61CC 000:084.021         WorkRAMSize:     0x0000C000
-T61CC 000:084.120         Script:          C:\Program Files\SEGGER\JLink\LinkedSemi\LE501X.jlinkscript
-T61CC 000:084.156       FlashBankInfo:
-T61CC 000:084.189         Name:            QSPI Flash
-T61CC 000:084.222         BaseAddr:        0x18000000
-T61CC 000:084.380         LoaderInfo:
-T61CC 000:084.422           Name:            QSPI_Flash
-T61CC 000:084.456           MaxSize:         0x00080000
-T61CC 000:084.490           Loader:          C:\Program Files\SEGGER\JLink\LinkedSemi\le501x_flash_algo.elf
-T61CC 000:084.523           LoaderType:      FLASH_ALGO_TYPE_OPEN
-T61CC 000:084.584     Device entry created:  LE501X_1M
-T61CC 000:084.607       ChipInfo:
-T61CC 000:084.641         Vendor:          LinkedSemi
-T61CC 000:084.674         Name:            LE501X_1M
-T61CC 000:084.707         Core:            JLINK_CORE_CORTEX_M0
-T61CC 000:084.740         WorkRAMAddr:     0x20000000
-T61CC 000:084.773         WorkRAMSize:     0x0000C000
-T61CC 000:084.860         Script:          C:\Program Files\SEGGER\JLink\LinkedSemi\LE501X.jlinkscript
-T61CC 000:084.895       FlashBankInfo:
-T61CC 000:084.928         Name:            QSPI Flash
-T61CC 000:084.961         BaseAddr:        0x18000000
-T61CC 000:085.093         LoaderInfo:
-T61CC 000:085.127           Name:            QSPI_Flash
-T61CC 000:085.160           MaxSize:         0x00100000
-T61CC 000:085.194           Loader:          C:\Program Files\SEGGER\JLink\LinkedSemi\le501x_flash_algo.elf
-T61CC 000:085.228           LoaderType:      FLASH_ALGO_TYPE_OPEN
-T61CC 000:085.265     Device entry created:  LE503X
-T61CC 000:085.288       ChipInfo:
-T61CC 000:085.321         Vendor:          LinkedSemi
-T61CC 000:085.411         Name:            LE503X
-T61CC 000:085.452         Core:            JLINK_CORE_CORTEX_M0
-T61CC 000:085.486         WorkRAMAddr:     0x20000000
-T61CC 000:085.519         WorkRAMSize:     0x0000C000
-T61CC 000:085.609         Script:          C:\Program Files\SEGGER\JLink\LinkedSemi\LE503X.jlinkscript
-T61CC 000:085.644       FlashBankInfo:
-T61CC 000:085.677         Name:            QSPI Flash
-T61CC 000:085.814         LoaderInfo:
-T61CC 000:085.848           Name:            QSPI_Flash
-T61CC 000:085.880           MaxSize:         0x00003C00
-T61CC 000:085.913           Loader:          C:\Program Files\SEGGER\JLink\LinkedSemi\le503x_tk_algo.elf
-T61CC 000:085.947           LoaderType:      FLASH_ALGO_TYPE_OPEN
-T61CC 000:085.983     Device entry created:  LM3050
-T61CC 000:086.005       ChipInfo:
-T61CC 000:086.038         Vendor:          LinkedSemi
-T61CC 000:086.071         Name:            LM3050
-T61CC 000:086.105         Core:            JLINK_CORE_CORTEX_M4
-T61CC 000:086.138         WorkRAMAddr:     0x20000148
-T61CC 000:086.171         WorkRAMSize:     0x00001000
-T61CC 000:086.203       FlashBankInfo:
-T61CC 000:086.236         Name:            SPI Flash
-T61CC 000:086.269         BaseAddr:        0x00800000
-T61CC 000:086.400         LoaderInfo:
-T61CC 000:086.599           Name:            SPI_Flash
-T61CC 000:086.638           MaxSize:         0x00080000
-T61CC 000:086.677           Loader:          C:\Program Files\SEGGER\JLink\LinkedSemi\lm3050_flash_algo.elf
-T61CC 000:086.715           LoaderType:      FLASH_ALGO_TYPE_OPEN
-T61CC 000:086.759     Device entry created:  TS800X
-T61CC 000:086.783       ChipInfo:
-T61CC 000:086.832         Vendor:          Techstorm
-T61CC 000:086.870         Name:            TS800X
-T61CC 000:086.906         Core:            JLINK_CORE_CORTEX_M0
-T61CC 000:086.943         WorkRAMAddr:     0x20000900
-T61CC 000:086.978         WorkRAMSize:     0x00001000
-T61CC 000:087.141         Script:          C:\Program Files\SEGGER\JLink\Techstorm\TS800x.jlinkscript
-T61CC 000:087.183       FlashBankInfo:
-T61CC 000:087.218         Name:            QSPI Flash
-T61CC 000:087.253         BaseAddr:        0x10000000
-T61CC 000:087.443         LoaderInfo:
-T61CC 000:087.486           Name:            QSPI_Flash
-T61CC 000:087.520           MaxSize:         0x00040000
-T61CC 000:087.558           Loader:          C:\Program Files\SEGGER\JLink\Techstorm\TS800x_256K_flash_prog.elf
-T61CC 000:087.596           LoaderType:      FLASH_ALGO_TYPE_OPEN
-T61CC 000:089.888 - 25.439ms returns 0x00
-T61CC 000:092.678 JLINK_ExecCommand("Device = TS800X", ...). 
-T61CC 000:094.523   Flash bank @ 0x10000000: SFL: Parsing sectorization info from ELF file
-T61CC 000:094.580     FlashDevice.SectorInfo[0]: .SectorSize = 0x00001000, .SectorStartAddr = 0x00000000
-T61CC 000:094.621   OFL: Init() present @ offset 0x00000001
-T61CC 000:094.659   OFL: UnInit() present @ offset 0x00000081
-T61CC 000:094.693   OFL: EraseSector() present @ offset 0x000000C1
-T61CC 000:094.730   OFL: ProgramPage() present @ offset 0x00000131
-T61CC 000:094.765   OFL: EraseChip() present @ offset 0x00000085
-T61CC 000:094.799   OFL: BlankCheck() N/A
-T61CC 000:094.832   OFL: Verify() N/A
-T61CC 000:094.866   OFL: SEGGER_FL_Erase() N/A
-T61CC 000:094.901   OFL: SEGGER_OPEN_Erase() N/A
-T61CC 000:094.933   OFL: SEGGER_FL_Program() N/A
-T61CC 000:094.966   OFL: SEGGER_OPEN_Program() N/A
-T61CC 000:095.000   OFL: SEGGER_FL_Read() N/A
-T61CC 000:095.050   OFL: SEGGER_OPEN_Read() N/A
-T61CC 000:095.085   OFL: SEGGER_FL_CalcCRC() N/A
-T61CC 000:095.120   OFL: SEGGER_OPEN_CalcCRC() N/A
-T61CC 000:095.154   OFL: SEGGER_FL_Start() N/A
-T61CC 000:095.188   OFL: SEGGER_OPEN_Start() N/A
-T61CC 000:095.222   OFL: SEGGER_FL_GetFlashInfo() N/A
-T61CC 000:095.256   OFL: SEGGER_OPEN_GetFlashInfo() N/A
-T61CC 000:095.289   OFL: SEGGER_FL_Verify() N/A
-T61CC 000:095.325   OFL: SEGGER_FL_CheckBlank() N/A
-T61CC 000:095.362   OFL: SEGGER_FL_Prepare() N/A
-T61CC 000:095.398   OFL: SEGGER_FL_Restore() N/A
-T61CC 000:095.434   OFL: SEGGER_FL_EraseChip() N/A
-T61CC 000:095.478   OFL var <SEGGER_FL_GoIntEn>: N/A
-T61CC 000:098.304   Device "TS800X" selected.
-T61CC 000:098.942 - 6.204ms returns 0x00
-T61CC 000:098.990 JLINK_ExecCommand("DisableConnectionTimeout", ...). 
-T61CC 000:099.022   ERROR: Unknown command
-T61CC 000:099.062 - 0.042ms returns 0x01
-T61CC 000:099.090 JLINK_GetHardwareVersion()
-T61CC 000:099.123 - 0.026ms returns 70000
-T61CC 000:099.149 JLINK_GetDLLVersion()
-T61CC 000:099.175 - 0.025ms returns 79619
-T61CC 000:099.200 JLINK_GetOEMString(...)
-T61CC 000:099.226 JLINK_GetFirmwareString(...)
-T61CC 000:099.253 - 0.027ms
-T61CC 000:106.016 JLINK_GetDLLVersion()
-T61CC 000:106.099 - 0.083ms returns 79619
-T61CC 000:106.148 JLINK_GetCompileDateTime()
-T61CC 000:106.190 - 0.041ms
-T61CC 000:116.290 JLINK_GetFirmwareString(...)
-T61CC 000:116.382 - 0.091ms
-T61CC 000:122.266 JLINK_GetHardwareVersion()
-T61CC 000:122.326 - 0.059ms returns 70000
-T61CC 000:127.499 JLINK_GetSN()
-T61CC 000:127.554 - 0.054ms returns 20090928
-T61CC 000:133.023 JLINK_GetOEMString(...)
-T61CC 000:145.644 JLINK_TIF_Select(JLINKARM_TIF_SWD)
-T61CC 000:147.108 - 1.463ms returns 0x00
-T61CC 000:147.149 JLINK_HasError()
-T61CC 000:147.196 JLINK_SetSpeed(5000)
-T61CC 000:147.586 - 0.392ms
-T61CC 000:147.624 JLINK_GetId()
-T61CC 000:157.026   ConfigTargetSettings() start
-T61CC 000:157.101    J-Link Script File: Executing ConfigTargetSettings()
-T61CC 000:162.632   ConfigTargetSettings() end - Took 57us
-T61CC 000:272.508   Failed to attach to CPU. Trying connect under reset.
-T61CC 000:807.815   Connect fallback: Reset via Reset pin & Connect.
-T61CC 000:869.056   ConfigTargetSettings() start
-T61CC 000:869.105    J-Link Script File: Executing ConfigTargetSettings()
-T61CC 000:871.598   ConfigTargetSettings() end - Took 22us
-T61CC 000:978.578 - 830.952ms returns 0x00000000
-T61CC 002:137.356 JLINK_Close()
-T61CC 002:146.357 - 9.000ms
-T61CC 002:146.406   
-T61CC 002:146.424   Closed
+T812C 000:031.638   SEGGER J-Link V7.96s Log File
+T812C 000:032.124   DLL Compiled: Jul  4 2024 18:13:37
+T812C 000:032.165   Logging started @ 2025-11-25 01:55
+T812C 000:032.203   Process: D:\s_app_install\2.keil\534\UV4\UV4.exe
+T812C 000:032.258 - 32.242ms
+T812C 000:032.318 JLINK_SetWarnOutHandler(...)
+T812C 000:032.355 - 0.043ms
+T812C 000:032.417 JLINK_OpenEx(...)
+T812C 000:039.783   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
+T812C 000:043.750   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
+T812C 000:051.236   Hardware: V7.00
+T812C 000:051.492   S/N: 20090928
+T812C 000:051.549   OEM: SEGGER
+T812C 000:051.603   Feature(s): JFlash
+T812C 000:053.211   Bootloader: (Could not read)
+T812C 000:056.651   TELNET listener socket opened on port 19021
+T812C 000:057.417   WEBSRV WEBSRV_Init(): Starting webserver thread(s)
+T812C 000:057.777   WEBSRV Webserver running on local port 19080
+T812C 000:058.280   Looking for J-Link GUI Server exe at: D:\s_app_install\2.keil\534\ARM\Segger\JLinkGUIServer.exe
+T812C 000:058.743   Looking for J-Link GUI Server exe at: C:\Program Files\SEGGER\JLink\JLinkGUIServer.exe
+T812C 000:058.892   Forking J-Link GUI Server: C:\Program Files\SEGGER\JLink\JLinkGUIServer.exe
+T812C 000:301.695   J-Link GUI Server info: "J-Link GUI server V7.96s "
+T812C 000:330.266 - 297.840ms returns "O.K."
+T812C 000:330.545 JLINK_GetEmuCaps()
+T812C 000:330.602 - 0.045ms returns 0x88EA5833
+T812C 000:330.650 JLINK_TIF_GetAvailable(...)
+T812C 000:331.361 - 0.709ms
+T812C 000:331.481 JLINK_SetErrorOutHandler(...)
+T812C 000:331.527 - 0.045ms
+T812C 000:331.832 JLINK_ExecCommand("ProjectFile = "D:\b_yqsemi\1_ts8001_sdk\ts8801_sdk_sulotion\ing\中科摇杆点赞器\SmallRing-WR-08\code\ble_hid_slave\mdk\JLinkSettings.ini"", ...). 
+T812C 000:367.564   Ref file found at: D:\s_app_install\2.keil\534\ARM\Segger\JLinkDevices.ref
+T812C 000:368.202   XML referenced by ref file: C:\Program Files\SEGGER\JLink\JLinkDevices.xml
+T812C 000:371.602   C:\Program Files\SEGGER\JLink\JLinkDevices.xml evaluated successfully.
+T812C 000:371.810     Device entry created:  LE501X
+T812C 000:371.874       ChipInfo:
+T812C 000:372.107         Vendor:          LinkedSemi
+T812C 000:372.165         Name:            LE501X
+T812C 000:372.221         Core:            JLINK_CORE_CORTEX_M0
+T812C 000:372.273         WorkRAMAddr:     0x20000000
+T812C 000:372.324         WorkRAMSize:     0x0000C000
+T812C 000:372.763         Script:          C:\Program Files\SEGGER\JLink\LinkedSemi\LE501X.jlinkscript
+T812C 000:372.877       FlashBankInfo:
+T812C 000:372.930         Name:            QSPI Flash
+T812C 000:372.982         BaseAddr:        0x18000000
+T812C 000:373.683         LoaderInfo:
+T812C 000:373.763           Name:            QSPI_Flash
+T812C 000:373.818           MaxSize:         0x00080000
+T812C 000:373.874           Loader:          C:\Program Files\SEGGER\JLink\LinkedSemi\le501x_flash_algo.elf
+T812C 000:373.930           LoaderType:      FLASH_ALGO_TYPE_OPEN
+T812C 000:374.053     Device entry created:  LE501X_1M
+T812C 000:374.098       ChipInfo:
+T812C 000:374.172         Vendor:          LinkedSemi
+T812C 000:374.226         Name:            LE501X_1M
+T812C 000:374.281         Core:            JLINK_CORE_CORTEX_M0
+T812C 000:374.334         WorkRAMAddr:     0x20000000
+T812C 000:374.389         WorkRAMSize:     0x0000C000
+T812C 000:374.653         Script:          C:\Program Files\SEGGER\JLink\LinkedSemi\LE501X.jlinkscript
+T812C 000:374.721       FlashBankInfo:
+T812C 000:374.772         Name:            QSPI Flash
+T812C 000:374.824         BaseAddr:        0x18000000
+T812C 000:375.235         LoaderInfo:
+T812C 000:375.306           Name:            QSPI_Flash
+T812C 000:375.358           MaxSize:         0x00100000
+T812C 000:375.410           Loader:          C:\Program Files\SEGGER\JLink\LinkedSemi\le501x_flash_algo.elf
+T812C 000:375.462           LoaderType:      FLASH_ALGO_TYPE_OPEN
+T812C 000:375.523     Device entry created:  LE503X
+T812C 000:375.560       ChipInfo:
+T812C 000:375.612         Vendor:          LinkedSemi
+T812C 000:375.779         Name:            LE503X
+T812C 000:375.833         Core:            JLINK_CORE_CORTEX_M0
+T812C 000:375.887         WorkRAMAddr:     0x20000000
+T812C 000:375.940         WorkRAMSize:     0x0000C000
+T812C 000:376.225         Script:          C:\Program Files\SEGGER\JLink\LinkedSemi\LE503X.jlinkscript
+T812C 000:376.295       FlashBankInfo:
+T812C 000:376.348         Name:            QSPI Flash
+T812C 000:376.817         LoaderInfo:
+T812C 000:376.887           Name:            QSPI_Flash
+T812C 000:376.940           MaxSize:         0x00003C00
+T812C 000:376.994           Loader:          C:\Program Files\SEGGER\JLink\LinkedSemi\le503x_tk_algo.elf
+T812C 000:377.047           LoaderType:      FLASH_ALGO_TYPE_OPEN
+T812C 000:377.108     Device entry created:  LM3050
+T812C 000:377.145       ChipInfo:
+T812C 000:377.200         Vendor:          LinkedSemi
+T812C 000:377.254         Name:            LM3050
+T812C 000:377.313         Core:            JLINK_CORE_CORTEX_M4
+T812C 000:377.466         WorkRAMAddr:     0x20000148
+T812C 000:377.526         WorkRAMSize:     0x00001000
+T812C 000:377.582       FlashBankInfo:
+T812C 000:377.638         Name:            SPI Flash
+T812C 000:377.696         BaseAddr:        0x00800000
+T812C 000:378.188         LoaderInfo:
+T812C 000:378.259           Name:            SPI_Flash
+T812C 000:378.311           MaxSize:         0x00080000
+T812C 000:378.366           Loader:          C:\Program Files\SEGGER\JLink\LinkedSemi\lm3050_flash_algo.elf
+T812C 000:378.417           LoaderType:      FLASH_ALGO_TYPE_OPEN
+T812C 000:378.476     Device entry created:  TS800X
+T812C 000:378.513       ChipInfo:
+T812C 000:378.565         Vendor:          Techstorm
+T812C 000:378.617         Name:            TS800X
+T812C 000:378.670         Core:            JLINK_CORE_CORTEX_M0
+T812C 000:378.726         WorkRAMAddr:     0x20000900
+T812C 000:378.809         WorkRAMSize:     0x00001000
+T812C 000:379.095         Script:          C:\Program Files\SEGGER\JLink\Techstorm\TS800x.jlinkscript
+T812C 000:379.170       FlashBankInfo:
+T812C 000:379.223         Name:            QSPI Flash
+T812C 000:379.277         BaseAddr:        0x10000000
+T812C 000:379.774         LoaderInfo:
+T812C 000:379.846           Name:            QSPI_Flash
+T812C 000:379.899           MaxSize:         0x00040000
+T812C 000:379.956           Loader:          C:\Program Files\SEGGER\JLink\Techstorm\TS800x_256K_flash_prog.elf
+T812C 000:380.008           LoaderType:      FLASH_ALGO_TYPE_OPEN
+T812C 000:383.703 - 51.877ms returns 0x00
+T812C 000:387.668 JLINK_ExecCommand("Device = TS800X", ...). 
+T812C 000:391.246   Flash bank @ 0x10000000: SFL: Parsing sectorization info from ELF file
+T812C 000:391.326     FlashDevice.SectorInfo[0]: .SectorSize = 0x00001000, .SectorStartAddr = 0x00000000
+T812C 000:391.381   OFL: Init() present @ offset 0x00000001
+T812C 000:391.432   OFL: UnInit() present @ offset 0x00000081
+T812C 000:391.483   OFL: EraseSector() present @ offset 0x000000C1
+T812C 000:391.533   OFL: ProgramPage() present @ offset 0x00000131
+T812C 000:391.584   OFL: EraseChip() present @ offset 0x00000085
+T812C 000:391.633   OFL: BlankCheck() N/A
+T812C 000:391.688   OFL: Verify() N/A
+T812C 000:391.741   OFL: SEGGER_FL_Erase() N/A
+T812C 000:391.795   OFL: SEGGER_OPEN_Erase() N/A
+T812C 000:391.849   OFL: SEGGER_FL_Program() N/A
+T812C 000:391.902   OFL: SEGGER_OPEN_Program() N/A
+T812C 000:391.955   OFL: SEGGER_FL_Read() N/A
+T812C 000:392.007   OFL: SEGGER_OPEN_Read() N/A
+T812C 000:392.059   OFL: SEGGER_FL_CalcCRC() N/A
+T812C 000:392.113   OFL: SEGGER_OPEN_CalcCRC() N/A
+T812C 000:392.168   OFL: SEGGER_FL_Start() N/A
+T812C 000:392.221   OFL: SEGGER_OPEN_Start() N/A
+T812C 000:392.301   OFL: SEGGER_FL_GetFlashInfo() N/A
+T812C 000:392.354   OFL: SEGGER_OPEN_GetFlashInfo() N/A
+T812C 000:392.405   OFL: SEGGER_FL_Verify() N/A
+T812C 000:392.458   OFL: SEGGER_FL_CheckBlank() N/A
+T812C 000:392.510   OFL: SEGGER_FL_Prepare() N/A
+T812C 000:392.563   OFL: SEGGER_FL_Restore() N/A
+T812C 000:392.633   OFL: SEGGER_FL_EraseChip() N/A
+T812C 000:392.686   OFL var <SEGGER_FL_GoIntEn>: N/A
+T812C 000:396.550   Device "TS800X" selected.
+T812C 000:397.913 - 10.148ms returns 0x00
+T812C 000:397.985 JLINK_ExecCommand("DisableConnectionTimeout", ...). 
+T812C 000:398.030   ERROR: Unknown command
+T812C 000:398.082 - 0.056ms returns 0x01
+T812C 000:398.122 JLINK_GetHardwareVersion()
+T812C 000:398.170 - 0.035ms returns 70000
+T812C 000:398.210 JLINK_GetDLLVersion()
+T812C 000:398.245 - 0.034ms returns 79619
+T812C 000:398.282 JLINK_GetOEMString(...)
+T812C 000:398.321 JLINK_GetFirmwareString(...)
+T812C 000:398.357 - 0.035ms
+T812C 000:412.393 JLINK_GetDLLVersion()
+T812C 000:412.491 - 0.096ms returns 79619
+T812C 000:412.535 JLINK_GetCompileDateTime()
+T812C 000:412.574 - 0.039ms
+T812C 000:415.699 JLINK_GetFirmwareString(...)
+T812C 000:415.767 - 0.068ms
+T812C 000:418.362 JLINK_GetHardwareVersion()
+T812C 000:418.428 - 0.066ms returns 70000
+T812C 000:422.406 JLINK_GetSN()
+T812C 000:422.550 - 0.145ms returns 20090928
+T812C 000:427.249 JLINK_GetOEMString(...)
+T812C 000:458.187 JLINK_TIF_Select(JLINKARM_TIF_SWD)
+T812C 000:460.063 - 1.874ms returns 0x00
+T812C 000:460.172 JLINK_HasError()
+T812C 000:460.284 JLINK_SetSpeed(5000)
+T812C 000:460.827 - 0.547ms
+T812C 000:460.963 JLINK_GetId()
+T812C 000:501.181   ConfigTargetSettings() start
+T812C 000:501.288    J-Link Script File: Executing ConfigTargetSettings()
+T812C 000:531.478   ConfigTargetSettings() end - Took 102us
+T812C 000:651.718   Failed to attach to CPU. Trying connect under reset.
+T812C 001:209.550   Connect fallback: Reset via Reset pin & Connect.
+T812C 001:292.706   ConfigTargetSettings() start
+T812C 001:292.846    J-Link Script File: Executing ConfigTargetSettings()
+T812C 001:314.697   ConfigTargetSettings() end - Took 69us
+T812C 001:424.154 - 963.187ms returns 0x00000000
+T812C 002:877.163 JLINK_Close()
+T812C 002:890.628 - 13.458ms
+T812C 002:890.734   
+T812C 002:890.772   Closed

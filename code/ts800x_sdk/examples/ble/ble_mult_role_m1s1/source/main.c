@@ -96,10 +96,11 @@ int main(void)
 static inline void apps_Initialize(void)
 {
 	LOG_I("%s Startup, Build at %s-%s!!!", BLE_DEVICE_NAME, __DATE__, __TIME__);
-    /* initialize other app drv */
 
     /* initialize ble stack and register ble event callback */
     tsBle_Init(userBle_DevEvt_Process, userBle_GapEvt_Process, NULL/*userBle_GattEvt_Process*/);
+    /* initialize other app drv */
+
 }
 /******************************************************************************
  * Function:

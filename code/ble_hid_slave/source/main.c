@@ -30,6 +30,7 @@
 #include "led_ctrl.h"
 #include "key_ctrl.h"
 #include "adc_ctrl.h"
+#include "vtimer_ctrl.h"
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -58,8 +59,9 @@ void SystemInit(void);
 /******************************************************************************
  Local Variable Definition
  ******************************************************************************/
-volatile uint8_t ucWkup4sFlag=0;
+uint8_t ucWkup4sFlag=0;
 uint32_t ul_DeepSleep_Cnt = 0;
+uint8_t uc_DeepSleep_1200 = 0;
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
@@ -133,7 +135,11 @@ static inline void apps_Process(void)
 #ifdef TS_EN_WDG
         FEED_WTD(TS_FEED_WDG_TIME);
         #endif
-
+        if(uc_VtimerFlag)
+        {
+            start_vtmr_before_sleep(USER_DEF_SLEEP_ELPS);
+            ucWkup4sFlag = 1;
+        }
 #ifdef TS_EN_DEEP_SLEEP
         TS800X_SLEEP_CHECK();
         apps_SleepWakeup();
@@ -163,34 +169,43 @@ static inline void apps_SleepWakeup(void)
                 uc_poweron_flag = true;
             else
                 uc_sys_con_sleep_flag = false;
+            if(0 == uc_DeepSleep_1200)
+                taskFUN_ChangeLedType(LED_SPEED_WKUP);
+            else
+                uc_DeepSleep_1200 = 0;
+            ul_DeepSleep_Cnt = 0;
+            uc_VtimerFlag = 0;
+            stop_vtmr_after_wakeup();
             keyCtrl_Enable(KEY_PWR);
             TS800X_SLEEP_FLAG_CLR();
             task_Init(); 
-						 
         }
     }
-    if ((1 == ucWkup4sFlag) && (false == uc_poweroff_flag))
+    if ((1 == ucWkup4sFlag) && ((false == uc_poweroff_flag)||0 == uc_DeepSleep_1200))
     {
         ucWkup4sFlag = 0;
         ul_DeepSleep_Cnt++;
         /** 3min无操作，自动关机 **/
-        if (ul_DeepSleep_Cnt >= 1800)
-        {
-            ul_DeepSleep_Cnt = 0;
+        if (ul_DeepSleep_Cnt == 1800){
             TS800X_SLEEP_FLAG_CLR();
             task_Init();
-            if (userSever_GetConHandle() != 0)
-            {
+            if (userSever_GetConHandle() != 0){
                 tsBle_TerminateConnection(userSever_GetConHandle(), 0x13);
             }
             taskFUN_ChangeLedType(LED_SPEED_TURNOFF);
         }
-        if (userSever_GetConHandle() != 0)
+        else if (12000 <= ul_DeepSleep_Cnt)
         {
+            ul_DeepSleep_Cnt = 0;
+            uc_VtimerFlag = 0;
+            stop_vtmr_after_wakeup();
+            uc_DeepSleep_1200 = 1;
+        }
+
+        if (userSever_GetConHandle() != 0){
             adcCtrl_init();
             keyCtrl_HSScan();
-            if (true == key_t.sts)
-            {
+            if (true == key_t.sts){
                 ul_DeepSleep_Cnt = 0;
                 TS800X_SLEEP_FLAG_CLR();
                 task_Init();

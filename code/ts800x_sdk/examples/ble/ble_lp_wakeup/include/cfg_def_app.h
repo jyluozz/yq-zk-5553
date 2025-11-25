@@ -65,9 +65,12 @@ extern "C" {
 #define TS_SAVE_UART0_REGS
 // #define TS_SAVE_UART1_REGS
 
-// #define TS_EN_SLEEP_TMR_CHK
+#define TS_EN_SLEEP_TMR_CHK
 
 #ifdef TS_EN_SLEEP_TMR_CHK
+
+//#define USER_SLEEP_BLE_OFF
+
 #define USER_DEF_SLEEP_ELPS  (2 * 1000 * 1000) 	//us
 #endif
 

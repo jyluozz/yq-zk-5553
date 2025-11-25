@@ -56,6 +56,7 @@ typedef enum
     DOWN_LONG_PRESS_UP,
     PP,
     PP_LOCK,
+    PP_LOCK_SWICH,
     RIGHT_SHORT_PRESS,
     RIGHT_LONG_PRESS,
     RIGHT_LONG_PRESS_UP,
@@ -132,4 +133,5 @@ void keyCtrl_Disable(uint16_t value);
 void keyCtrl_KeyScan(ST_KEY* key_t);
 void keyCtrl_TypeProc(ST_KEY key_t);
 void keyCtrl_HSScan(void);
+void keyCtrl_DevType(void);
 #endif

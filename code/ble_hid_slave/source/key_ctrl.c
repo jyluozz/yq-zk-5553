@@ -15,6 +15,7 @@
 #include "sleep_ctrl.h"
 #include "led_ctrl.h"
 #include "adc_ctrl.h"
+#include "flash_storage_manager.h"
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -22,7 +23,7 @@
 /******************************************************************************
  Quote External Variable Declaration
  ******************************************************************************/
-
+extern bool uc_EvSwitvchSts;
 /******************************************************************************
  Quote External Function Declaration
  ******************************************************************************/
@@ -100,6 +101,7 @@ void taskFUN_KeyGpio_Init(void)
     {
         GPIO_KEY_IN_INIT(_Key_GPIO_Pin[i].key_pin);
     }
+    GPIO_KEY_IN_INIT(P_KEY5_IN);
 }
 /******************************************************************************
  * Function:void taskFUN_KeyQueueInit(void)
@@ -357,28 +359,7 @@ void keyCtrl_TypeProc(ST_KEY key_t)
                     }
                 }
                 break;
-                case KEY_MAG:
-                {
-                    LOG_I("KEY KEY_MAG short press up");
-                    hid_report_type = MAG;
-                    key_hid_update = 1;
-                    if(taskFUN_KeyQueueEnter(hid_report_type))
-                    {
-                        uc_sys_con_sleep_flag = false;
-                    }
-                }
-                break;
-                case KEY_SHR:
-                {
-                    LOG_I("KEY KEY_SHR short press up");
-                    hid_report_type = SHR;
-                    key_hid_update = 1;
-                    if(taskFUN_KeyQueueEnter(hid_report_type))
-                    {
-                        uc_sys_con_sleep_flag = false;
-                    }
-                }
-                break;
+
                 case KEY_PWR:
                 {
                     LOG_I("KEY KEY_PWR short press up");
@@ -428,6 +409,23 @@ void keyCtrl_TypeProc(ST_KEY key_t)
         {
             switch(key_t.value)
             {
+                case KEY_PP:
+                {
+                    LOG_I("KEY KEY_PP long press switch ev");
+                    uc_EvSwitvchSts = !uc_EvSwitvchSts;
+                    flash_write_record_data(&uc_EvSwitvchSts);
+                    hid_report_type = PP_LOCK;
+                    key_hid_update = 1;
+                    if (0 == uc_pp_lock_flag)
+                    {
+                        uc_pp_lock_flag = 1;
+                    }
+                    if(taskFUN_KeyQueueEnter(hid_report_type))
+                    {
+                        uc_sys_con_sleep_flag = false;
+                    }
+                }
+                break;
                 case KEY_MAG:
                 {
                     LOG_I("KEY KEY_MAG long press satart");
@@ -697,3 +695,30 @@ void keyCtrl_Enable(uint16_t value)
 	s_key_data.avil_value |= value;
 }
 
+void keyCtrl_DevType(void)
+{
+    static uint8_t s_ucDevTypeCnt = 0;
+    if(IPHONE == uc_CurConPhoneType){
+        if (GPIO_KEY_IN_READ(P_KEY5_IN) == false){
+            if (6 <= s_ucDevTypeCnt++){
+                uc_CurConPhoneType = ANDROID;
+                s_ucDevTypeCnt = 0;
+            }
+        }
+        else{
+                s_ucDevTypeCnt = 0;
+        }
+    }
+    else
+    {
+        if (GPIO_KEY_IN_READ(P_KEY5_IN) == true){
+            if (6 <= s_ucDevTypeCnt++){
+                uc_CurConPhoneType = IPHONE;
+                s_ucDevTypeCnt = 0;
+            }
+        }
+        else{
+                s_ucDevTypeCnt = 0;
+        }
+    }
+}

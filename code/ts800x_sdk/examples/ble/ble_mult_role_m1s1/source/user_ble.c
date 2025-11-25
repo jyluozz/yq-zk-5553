@@ -70,6 +70,7 @@ typedef struct
     bool notifyEnable;
 } SLAVE_ts;
 
+
 /******************************************************************************
  Local Const Definition
  ******************************************************************************/
@@ -78,6 +79,7 @@ typedef struct
  Local Variable Definition
  ******************************************************************************/
 static SLAVE_ts _SlaveCtrl = {0};
+
 /* Advertising data info */
 // static uint8_t _ADTypeData_ADFlags[] = {BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR};
 // static uint8_t _ADTypeData_SvcUuid[] = {BT_UUID_16_ENCODE(BLE_XDATA_SVC_UUID)};
@@ -116,21 +118,85 @@ static BLE_AD_ts _ScanResData[] =
         .data = (const uint8_t *)(_SRTypeData_SvcUuid)
     },
 };
+
+// data xfer project primary service uuid
+#define SLAVE_XDATA_SVC_UUID_VAL             (0xFF00)
+#define SLAVE_XDATA_SVC_UUID                 BT_UUID_DECLARE_16(SLAVE_XDATA_SVC_UUID_VAL)
+
+#define SLAVE_XDATA_SVC_CHAR_WT_UUID_VAL     (0xFF01)
+#define SLAVE_XDATA_SVC_CHAR_WT_UUID         BT_UUID_DECLARE_16(SLAVE_XDATA_SVC_CHAR_WT_UUID_VAL)
+
+#define SLAVE_XDATA_SVC_CHAR_RD_UUID_VAL     (0xFF02)
+#define SLAVE_XDATA_SVC_CHAR_RD_UUID         BT_UUID_DECLARE_16(SLAVE_XDATA_SVC_CHAR_RD_UUID_VAL)
+
+#define SLAVE_XDATA_SVC_CHAR_DESC_UUID_VAL   (0x2803)
+#define SLAVE_XDATA_SVC_CHAR_DESC_UUID       BT_UUID_DECLARE_16(SLAVE_XDATA_SVC_CHAR_DESC_UUID_VAL)
+
+#define SLAVE_XDATA_SVC_CCC_UUID_VAL         (0x2902)
+#define SLAVE_XDATA_SVC_CCC_UUID             BT_UUID_DECLARE_16(SLAVE_XDATA_SVC_CCC_UUID_VAL)
+
+#define SLAVE_SVC_UUID                      SLAVE_XDATA_SVC_UUID
+#define SLAVE_SVC_CHAR_WT_DESC_UUID         SLAVE_XDATA_SVC_CHAR_DESC_UUID
+#define SLAVE_SVC_CHAR_WT_UUID              SLAVE_XDATA_SVC_CHAR_WT_UUID
+#define SLAVE_SVC_CHAR_RD_DESC_UUID         SLAVE_XDATA_SVC_CHAR_DESC_UUID
+#define SLAVE_SVC_CHAR_RD_UUID              SLAVE_XDATA_SVC_CHAR_RD_UUID
+#define SLAVE_SVC_CHAR_CCC_UUID             SLAVE_XDATA_SVC_CCC_UUID
+
+typedef enum
+{
+    XDATA_SVC_UUID_ATTR_IDX,
+    XDATA_SVC_CHAR_WT_DESC_UUID_ATTR_IDX,
+    XDATA_SVC_CHAR_WT_UUID_ATTR_IDX,
+    XDATA_SVC_CHAR_RD_DESC_UUID_ATTR_IDX,
+    XDATA_SVC_CHAR_RD_UUID_ATTR_IDX,
+    XDATA_SVC_CHAR_CCC_UUID_ATTR_IDX,
+    XDATA_SVC_ATTR_MAX,
+} SLAVE_XDATA_SVC_ATTR_HANDLE_te;
+
+typedef struct
+{
+    uint16_t wtHandle;  // master write data to slave via the handle
+    uint16_t rdHandle;  // master read data from slave via the handle
+    uint16_t cccHandle; // change slave notify enable or disable, 1:enable notify, 0:disable notify
+    uint16_t ntfHandle; // master subscribe notify data from slave
+} SLAVE_XDATA_SVC_ATTR_HANDLE_ts;
+
+#define SLAVE_SVC_UUID_ATTR                 XDATA_SVC_UUID_ATTR_IDX
+#define SLAVE_SVC_CHAR_WT_DESC_UUID_ATTR    XDATA_SVC_CHAR_WT_DESC_UUID_ATTR_IDX
+#define SLAVE_SVC_CHAR_WT_UUID_ATTR         XDATA_SVC_CHAR_WT_UUID_ATTR_IDX
+#define SLAVE_SVC_CHAR_RD_DESC_UUID_ATTR    XDATA_SVC_CHAR_RD_DESC_UUID_ATTR_IDX
+#define SLAVE_SVC_CHAR_RD_UUID_ATTR         XDATA_SVC_CHAR_RD_UUID_ATTR_IDX
+#define SLAVE_SVC_CHAR_CCC_UUID_ATTR        XDATA_SVC_CHAR_CCC_UUID_ATTR_IDX
+#define SLAVE_SVC_ATTR_MAX                  XDATA_SVC_ATTR_MAX
+typedef struct
+{
+    uint32_t connHandle;
+    bool notifyEnable;
+    bool readyToConn;
+    BLE_ADDR_ts connSlaveAddr;
+    SLAVE_XDATA_SVC_ATTR_HANDLE_te   svcAttrIdx;
+    SLAVE_XDATA_SVC_ATTR_HANDLE_ts   svcAttrHandle;
+} MASTER_ts;
+
 static uint8_t  cur_wk_st = 0;
-static uint16_t sub_val_hdl = 0;
-static uint8_t	slave_addr[7] = {0x01,0x01,0x00,0x00,0x00,0x00,0xC1}; //type+addr
+
 static bool connect_flag = false;
-static uint32_t Master_connHandle;
+static MASTER_ts _MasterCtrl =
+{
+    .connSlaveAddr.type = BLE_MAC_ADDR_TYPE_SLAVE,
+    .connSlaveAddr.addr.val = BLE_MAC_ADDR_INFO_SLAVE
+};
+
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
-
+static void _USER_MASTER_SvcSubNotifyCB(uint32_t conn_handle, const void *data, uint16_t length);
 static void _USER_BLE_ReportScanInfo(const BLE_ADDR_ts *rep_addr, int8_t rssi, uint8_t adv_type, SIMPLE_NETWORK_BUF_ts *buf);
 
-static void _USER_MASTER_SvcDiscCB(uint32_t cn_hdl, uint16_t attr_hdl, const BLE_UUID_ts *uuid, bool disc_done);
+static void _USER_MASTER_SvcDiscCB(uint32_t conn_handle, uint16_t uuid_attr_handle, const BLE_UUID_ts *uuid, bool disc_done);
 static void _USER_MASTER_SubNotifyCB(uint32_t cn_hdl, const void *data, uint16_t length);
 
 static void _USER_Connect(void);
@@ -151,7 +217,7 @@ void userBle_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
 {
     switch (dev_evt_type) {
         case DEVEVT_FAIL: {
-            LOG_I("Ble init NG (err %d)\n", result);
+            LOG_E("Ble init NG (err %d)\n", result);
             break;
         }
         case DEVEVT_INIT: {
@@ -160,20 +226,20 @@ void userBle_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
 
             TS800X_SLEEP_FLAG_CLR();
             _SlaveCtrl.connHandle = BLE_INVALID_CONN_HANDLE;
-            Master_connHandle = BLE_INVALID_CONN_HANDLE;
+            _MasterCtrl.connHandle = BLE_INVALID_CONN_HANDLE;
             cur_wk_st = BWR_SLAVE;
 
             tsBleSlave_Set_AdvInterval(ADV_INTVL_VAL, ADV_INTVL_VAL);
             tsBleMaster_Set_ScanIntervalWindow(SCAN_INTVL_VAL, SCAN_WIN_VAL);
-           // userSimpleProfile_AddSvcItems();
-           // userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_AddSvcItems();
+            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
         case DEVEVT_READY: {
-            uint8_t addr_type = 0;
+            uint8_t addr_type = GAPADV_ADDR_PUBLIC;
             uint8_t mac_addr[6] = {0};
             tsBle_Get_MacAddr(addr_type, mac_addr);
-            LOG_I("Ble ready(%d), get mac addr[%02X:%02X:%02X:%02X:%02X:%02X]", result, mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]);
+            LOG_I("Ble ready(%d), mac addr[%02X:%02X:%02X:%02X:%02X:%02X]", result, mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]);
 
             // TODO user can set adv param, or start adv/scan
 
@@ -216,15 +282,17 @@ void userBle_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO_t
 {
     switch (gap_evt_type) {
         case GAPEVT_CONNECTED: {
-			TS800X_SLEEP_FLAG_SET();
+            TS800X_SLEEP_FLAG_CLR();
             BLE_GAP_CONNNECTED_ts conn = *(BLE_GAP_CONNNECTED_ts *)gap_evt_info;
             LOG_I("connected param: itv[%d], itvmin[%d], itvmax[%d], latency[%d], timeout[%d]",
                     conn.interval, conn.intervalMin, conn.intervalMax, conn.latency, conn.timeout);
 
             if(BWR_MASTER == cur_wk_st)
             {
+				cur_wk_st = BWR_SLAVE;
                 LOG_I("master connect!");
-                Master_connHandle = conn_handle;
+                _MasterCtrl.connHandle = conn_handle;
+                _MasterCtrl.svcAttrIdx = SLAVE_SVC_UUID_ATTR;
                 (void)tsBleMaster_SvcInfo_Discover(conn_handle, BT_ATT_FIRST_ATTRIBUTE_HANDLE, (BLE_UUID_ts *)BT_UUID_DECLARE_16(BLE_XDATA_SVC_UUID), BT_GATT_DISCOVER_PRIMARY, _USER_MASTER_SvcDiscCB);
             }
             else
@@ -239,10 +307,10 @@ void userBle_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO_t
             BLE_GAP_DISCONNNECTED_ts disconn = *(BLE_GAP_DISCONNNECTED_ts *)gap_evt_info;
             LOG_I("disconnect reason: %X", disconn.reason);
 
-            if(Master_connHandle == conn_handle)
+            if(_MasterCtrl.connHandle == conn_handle)
             {
                 LOG_I("disconnect reason: %X", disconn.reason);
-                Master_connHandle = BLE_INVALID_CONN_HANDLE;
+                _MasterCtrl.connHandle = BLE_INVALID_CONN_HANDLE;
                 tsBleMaster_Set_ScanEnable(true);
             }
             else if(_SlaveCtrl.connHandle == conn_handle)
@@ -300,13 +368,13 @@ void userBle_GattEvt_Process(BLE_GATT_EVT_TYPE_te gatt_evt_type, BLE_GATT_EVT_IN
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
 }
 /******************************************************************************
- * Function:slave,rec data from master,and lookback to master by notify
+ * Function:
  * PreCondition:
  * Input:
  * Output:
@@ -315,7 +383,7 @@ static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     int ret = -1;
     if (_SlaveCtrl.notifyEnable) {
@@ -354,13 +422,13 @@ static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_e
  ******************************************************************************/
 static void _USER_BLE_ReportScanInfo(const BLE_ADDR_ts *rep_addr, int8_t rssi, uint8_t adv_type, SIMPLE_NETWORK_BUF_ts *buf)
 {
-    LOG_I("scan dev info:  addr{type:%d--mac[%02X:%02X:%02X:%02X:%02X:%02X]}, rssi: %d, adv_type:%d, adv_data[%d]: ",
+    LOG_I("scan info: addr{type: %d--mac[%02X:%02X:%02X:%02X:%02X:%02X]}, rssi: %d, adv_type: %d, adv_data[%d]: ",
                 rep_addr->type, rep_addr->addr.val[0], rep_addr->addr.val[1], rep_addr->addr.val[2],
                 rep_addr->addr.val[3], rep_addr->addr.val[4], rep_addr->addr.val[5],
                 rssi, adv_type, buf->len);
 //    LOG_HEX(buf->data, buf->len);
 //    LOG_I("\n");
-    if(0 == memcmp(&slave_addr[1],rep_addr->addr.val,6))
+    if(0 == memcmp(_MasterCtrl.connSlaveAddr.addr.val,rep_addr->addr.val,6))
     {
         connect_flag = true;
         tsBleMaster_Set_ScanEnable(false);
@@ -382,7 +450,6 @@ static void _USER_MASTER_SubNotifyCB(uint32_t cn_hdl, const void *data, uint16_t
     //must be master
     LOG_I("master rx notify data[%d]: ", length);
     LOG_HEX(data, length);
-    LOG_I("\n");
 }
 /******************************************************************************
  * Function:
@@ -394,22 +461,88 @@ static void _USER_MASTER_SubNotifyCB(uint32_t cn_hdl, const void *data, uint16_t
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_MASTER_SvcDiscCB(uint32_t cn_hdl, uint16_t attr_hdl, const BLE_UUID_ts *uuid, bool disc_done)
+static void _USER_MASTER_SvcSubNotifyCB(uint32_t conn_handle, const void *data, uint16_t length)
+{
+    LOG_I("master recv notify data[%d]: ", length);
+    LOG_HEX(data, length);
+}
+/******************************************************************************
+ * Function:
+ * PreCondition:
+ * Input:
+ * Output:
+ * Return:
+ * Side Effects:
+ * Overview:
+ * Note:
+ ******************************************************************************/
+static void _USER_MASTER_SvcDiscCB(uint32_t conn_handle, uint16_t uuid_attr_handle, const BLE_UUID_ts *uuid, bool disc_done)
 {
     if (false == disc_done) {
-        if (0 == bt_uuid_cmp((struct bt_uuid *)uuid, BT_UUID_DECLARE_16(BLE_XDATA_SVC_UUID))) {
-            (void)tsBleMaster_SvcInfo_Discover(cn_hdl, attr_hdl + 1, (BLE_UUID_ts *)BT_UUID_DECLARE_16(BLE_XDATA_SVC_WT_UUID) , BT_GATT_DISCOVER_CHARACTERISTIC, _USER_MASTER_SvcDiscCB);
-        }
-        else if (0 == bt_uuid_cmp((struct bt_uuid *)uuid, BT_UUID_HRS_MEASUREMENT)) {
-            (void)tsBleMaster_SvcInfo_Discover(cn_hdl, attr_hdl + 2, (BLE_UUID_ts *)BT_UUID_GATT_CCC, BT_GATT_DISCOVER_DESCRIPTOR, _USER_MASTER_SvcDiscCB);
-            sub_val_hdl = attr_hdl + 1;
-        }
-        else {
-            (void)tsBleMaster_SvcNotify_Subscribe(cn_hdl, sub_val_hdl, attr_hdl, BT_GATT_CCC_NOTIFY, _USER_MASTER_SubNotifyCB);
-        }
+        uint16_t next_uuid_attr_handle = uuid_attr_handle + 1;
+        bool find_attr = true;
+
+        do {
+            find_attr = true;
+            switch (_MasterCtrl.svcAttrIdx++) {
+                case SLAVE_SVC_UUID_ATTR: {
+                    if (0 == bt_uuid_cmp((struct bt_uuid *)uuid, SLAVE_SVC_UUID)) {
+                        LOG_I("disc xfer svc uuid:[type->0x%X, val->0x%04X], attr:[handle->0x%X/%X], next to disc char wt uuid",
+                                uuid->type, BT_UUID_16(uuid)->val, uuid_attr_handle, next_uuid_attr_handle);
+
+                        (void)tsBleMaster_SvcInfo_Discover(conn_handle, next_uuid_attr_handle, (BLE_UUID_ts *)SLAVE_SVC_CHAR_WT_UUID, BT_GATT_DISCOVER_ATTRIBUTE, _USER_MASTER_SvcDiscCB);
+                    }
+                    break;
+                }
+                case SLAVE_SVC_CHAR_WT_UUID_ATTR: {
+                    if (0 == bt_uuid_cmp((struct bt_uuid *)uuid, SLAVE_SVC_CHAR_WT_UUID)) {
+                        LOG_I("disc xfer svc char wt uuid:[type->0x%X, val->0x%04X], attr:[handle->0x%X/%X], next to disc char rd uuid",
+                                uuid->type, BT_UUID_16(uuid)->val, uuid_attr_handle, next_uuid_attr_handle);
+
+                        (void)tsBleMaster_SvcInfo_Discover(conn_handle, next_uuid_attr_handle, (BLE_UUID_ts *)SLAVE_SVC_CHAR_RD_UUID, BT_GATT_DISCOVER_ATTRIBUTE, _USER_MASTER_SvcDiscCB);
+
+                        _MasterCtrl.svcAttrHandle.wtHandle = uuid_attr_handle;
+                        LOG_I("save wt handle:0x%04X", _MasterCtrl.svcAttrHandle.wtHandle);
+                    }
+                    break;
+                }
+                case SLAVE_SVC_CHAR_RD_UUID_ATTR: {
+                    if (0 == bt_uuid_cmp((struct bt_uuid *)uuid, SLAVE_SVC_CHAR_RD_UUID)) {
+                        LOG_I("disc xfer svc char rd uuid:[type->0x%X, val->0x%04X], attr:[handle->0x%X/%X]",
+                                uuid->type, BT_UUID_16(uuid)->val, uuid_attr_handle, next_uuid_attr_handle);
+
+                        (void)tsBleMaster_SvcInfo_Discover(conn_handle, next_uuid_attr_handle, (BLE_UUID_ts *)SLAVE_SVC_CHAR_CCC_UUID, BT_GATT_DISCOVER_DESCRIPTOR, _USER_MASTER_SvcDiscCB);
+											
+                        _MasterCtrl.svcAttrHandle.rdHandle = uuid_attr_handle;
+                        LOG_I("save rd handle:0x%04X", _MasterCtrl.svcAttrHandle.rdHandle);
+                    }
+                    break;
+                }
+                case SLAVE_SVC_CHAR_CCC_UUID_ATTR: {
+                    if (0 == bt_uuid_cmp((struct bt_uuid *)uuid, SLAVE_SVC_CHAR_CCC_UUID)) {
+                        LOG_I("disc xfer svc char ccc uuid:[type->0x%X, val->0x%04X], attr:[handle->0x%X/%X]",
+                                uuid->type, BT_UUID_16(uuid)->val, uuid_attr_handle, next_uuid_attr_handle);
+
+                        _MasterCtrl.svcAttrHandle.ntfHandle = uuid_attr_handle - 1; // master recv slave notify data handle
+                        _MasterCtrl.svcAttrHandle.cccHandle = uuid_attr_handle;
+
+                        // master enable slave notify ddata, and subscribe slave notify data
+                        (void)tsBleMaster_SvcNotify_Subscribe(conn_handle, _MasterCtrl.svcAttrHandle.ntfHandle, uuid_attr_handle, BT_GATT_CCC_NOTIFY, _USER_MASTER_SvcSubNotifyCB);
+
+                        LOG_I("save ccc handle:0x%04X, sub val handle:0x%04X", _MasterCtrl.svcAttrHandle.cccHandle, _MasterCtrl.svcAttrHandle.ntfHandle);
+                    }
+                    break;
+                }
+                default:
+                    find_attr = false;
+                    break;
+            }
+        } while((false == find_attr) && (SLAVE_SVC_ATTR_MAX != _MasterCtrl.svcAttrIdx));
+    }
+    else {
+        LOG_I("svc discover complete!!");
     }
 }
-
 /******************************************************************************
  * Function:
  * PreCondition:
@@ -424,7 +557,7 @@ static void _USER_MASTER_ATT_Write(uint32_t cn_hdl,  uint8_t *data, uint16_t len
 {
     if(cn_hdl != BLE_INVALID_CONN_HANDLE)
     {
-        tsBleMaster_SvcChar_WriteNotRes_ViaAttrHandle(cn_hdl, sub_val_hdl, data, length, 0);
+        tsBleMaster_SvcChar_WriteNotRes_ViaAttrHandle(cn_hdl, _MasterCtrl.svcAttrHandle.wtHandle, data, length, 0);
     }
 }
 /******************************************************************************
@@ -441,7 +574,7 @@ static void _USER_Connect(void)
 {
     cur_wk_st = BWR_MASTER;
     LOG_I("finded slave,connect...");
-    tsBleMaster_Set_ScanAddr(BT_ADDR_LE_RANDOM, (BLE_ADDR_ts *)slave_addr);
+    tsBleMaster_Set_ScanAddr(BT_ADDR_LE_PUBLIC, (BLE_ADDR_ts *)&_MasterCtrl.connSlaveAddr);
     tsBleMaster_Set_ScanConnInterval(MASTER_CONN_MIN_INTVL, MASTER_CONN_MAX_INTVL);
     tsBleMaster_Set_ScanConnTimeout(MASTER_CONN_TIMEOUT);
     tsBleMaster_Set_Scan2Conn();
@@ -461,12 +594,12 @@ uint8_t buff_tx[20] = {0x68,0x13,0x00,0x43,0x05,0x01,0x00,0x00,0x00,0x00,0x00,0x
 {
     static uint32_t  ng_cnts = 0;
 
-    if (Master_connHandle == BLE_INVALID_CONN_HANDLE) return; // not slave or not connected or has pending disconnect req
+    if (_MasterCtrl.connHandle == BLE_INVALID_CONN_HANDLE) return; // not slave or not connected or has pending disconnect req
 
     ng_cnts++;
     if (0 == (ng_cnts & 0xFFFFF))
     {
-        _USER_MASTER_ATT_Write(Master_connHandle, buff_tx, 20);
+        _USER_MASTER_ATT_Write(_MasterCtrl.connHandle, buff_tx, 20);
     }
 }
 /*******************************************************************************

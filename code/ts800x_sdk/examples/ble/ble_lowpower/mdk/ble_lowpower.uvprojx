@@ -138,7 +138,7 @@
           </Flash1>
           <bUseTDR>1</bUseTDR>
           <Flash2>BIN\UL2CM3.DLL</Flash2>
-          <Flash3></Flash3>
+          <Flash3>"" ()</Flash3>
           <Flash4></Flash4>
           <pFcarmOut></pFcarmOut>
           <pFcarmGrp></pFcarmGrp>
@@ -305,7 +305,7 @@
               </OCR_RVCT9>
               <OCR_RVCT10>
                 <Type>0</Type>
-                <StartAddress>0x20000000</StartAddress>
+                <StartAddress>0x0</StartAddress>
                 <Size>0x0</Size>
               </OCR_RVCT10>
             </OnChipMemories>
@@ -392,6 +392,11 @@
               <FileName>user_slave.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\source\user_slave.c</FilePath>
+            </File>
+            <File>
+              <FileName>vtimer_ctrl.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\source\vtimer_ctrl.c</FilePath>
             </File>
           </Files>
         </Group>

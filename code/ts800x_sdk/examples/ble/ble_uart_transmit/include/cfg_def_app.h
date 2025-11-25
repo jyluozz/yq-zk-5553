@@ -29,7 +29,7 @@ extern "C" {
 #ifdef APP_CFG_DBG_LOG
 #define LOG_RTT             1
 #define LOG_UART            2   // default use uart0
-#define APP_CFG_LOG_TYPE    LOG_UART
+#define APP_CFG_LOG_TYPE    LOG_RTT
 #endif
 /****************************SYSTEM CFG****************************************/
 /**

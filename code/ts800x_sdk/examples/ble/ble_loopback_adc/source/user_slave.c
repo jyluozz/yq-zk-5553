@@ -98,8 +98,8 @@ const struct bt_data _ScanResData[] = { };
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 
 /******************************************************************************
@@ -119,7 +119,7 @@ void adc_init(void)
    ADC_init.AdcDriveType = ADC_DIVIDER_PASS;  //输入分压器控制
    ADC_init.PGA_EN = DISABLE;
    ADC_init.GPA_Gain = 0;                     /*!< Select ADC PGA gain:0~15 * 3dbm*/
-   ADC_init.Vin_Sel = ADC_CH_GPIO7;                //输入管脚GPIO6
+   ADC_init.Vin_Sel = ADC_CH_GPIO2;                //输入管脚GPIO6
    ADC_init.Avg_Value = 7;                    /*!< Select ADC average size:0~15, avg =  Avg_value 2*/
    ADC_init.Sample_Mode = ADC_MODE_SINGLE;                   /*!< Select ADC MODE, please refer to the type TS_LL_ADC_MODE_TYPE_te*/
    ADC_init.Trig_Mode = ADC_TRIG_SOFT;
@@ -162,7 +162,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             // add profile
             userSimpleProfile_AddSvcItems();
             // add ble event callback function
-            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
         case DEVEVT_READY: {
@@ -335,7 +335,7 @@ void userSlave_Update_ConnInterval(void)
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -350,7 +350,7 @@ static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     int ret = -1;
     if (_SlaveCtrl.notifyEnable) {

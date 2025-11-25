@@ -103,6 +103,8 @@ static void flash_page_read(int addr, int * data, int len)
     int len_word;
     int i;
 
+    uint32_t sta = system_Enter_Critical();
+
     *(reg32_t*)(_FLASH_REG_CMD_TYPE) = rd_cmd;
     *(reg32_t*)(_FLASH_REG_CMD_CODE) = rd_code;
 
@@ -117,6 +119,7 @@ static void flash_page_read(int addr, int * data, int len)
     {
         data[i] = *(reg32_t*)(_FLASH_REG_CMD_DATA);
     }
+    system_Exit_Critical(sta);
 }
 
 static void flash_read_less_one_word(int addr, int off, char * pbuf, int len)
