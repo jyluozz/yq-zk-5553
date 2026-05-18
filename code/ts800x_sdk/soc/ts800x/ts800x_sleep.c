@@ -308,14 +308,15 @@ void ts800x_cfg_wakeup_gpio(uint32_t gpio_mask, uint8_t is_n_wakeup)
     }
 
     /* Setup the Wakeup Source */
+/* Setup the Wakeup Source */
     if (!is_n_wakeup)
     {
-        AON_CTRL->WAKEUP_CTRL1 = 0;
+        AON_CTRL->WAKEUP_CTRL1 &= ~gpio_mask;
         AON_CTRL->WAKEUP_CTRL0 = gpio_mask;
     }
     else
     {
-        AON_CTRL->WAKEUP_CTRL0 = 0;
+        AON_CTRL->WAKEUP_CTRL0 &= ~gpio_mask;
         AON_CTRL->WAKEUP_CTRL1 = gpio_mask;
     }
 }
@@ -755,24 +756,27 @@ BT_TIMER_HandleType ** bt_tmr_hdl = (BT_TIMER_HandleType **)0x200007d8;
 __RAM_CODE_SECTION
 uint8_t bt_fast_chk_sleep1()
 {
-    // if (!ll_conn_check_allow_sleep_ext()) return 0;
-    // struct ll_conn_set *conn = ll_conn_set_get(0);
-    // if (conn->status.terminate && bt_conn_is_conned(0)) return 0;
-    // if (ll_conn_is_terminate()) return 0;
+		// if (!ll_conn_check_allow_sleep_ext()) return 0;
 
-    #define BT_INT_MIN_ELPS  (30 * 1000)
+		// struct ll_conn_set *conn = ll_conn_set_get(0);
+		// if (conn->status.terminate && bt_conn_is_conned(0)) return 0;
 
-    uint8_t can_slp = 1;
+		// if (ll_conn_is_terminate()) return 0;
 
-    if (ll_sch_mgr_ptr->state) 
+#define BT_INT_MIN_ELPS  (30 * 1000)
+
+uint8_t can_slp = 1;
+
+if (ll_sch_mgr_ptr->state) 
+    can_slp = 0;
+else if (NULL != *bt_tmr_hdl)
+{
+    uint32_t int_gap_us = REG_RD(0x42000114) - REG_RD(0x42000104);
+    if (int_gap_us < BT_INT_MIN_ELPS || int_gap_us > 0x7FFFFFFF) 
         can_slp = 0;
-    else if (NULL != *bt_tmr_hdl)
-    {
-        uint32_t int_gap_us = REG_RD(0x42000114) - REG_RD(0x42000104);
-        if (int_gap_us < BT_INT_MIN_ELPS || int_gap_us > 0x7FFFFFFF) 
-            can_slp = 0;
-    }
-    return can_slp;
+}
+
+return can_slp;
 }
 
 void ts800x_Sleep_Check(SleepModes sleepMode, uint32_t gpioWakeBitMask, uint32_t gpionWakeBitMask)
@@ -811,7 +815,6 @@ __RE_SLEEP:
         }
         //else no sleep
     }
-    else if (is_vtimer_to) REG_SET_BIT(0x42000100, 4);
 
 __NO_SLEEP:
     __enable_irq();

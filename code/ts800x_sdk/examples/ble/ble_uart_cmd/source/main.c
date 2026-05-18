@@ -99,12 +99,12 @@ int main(void)
 {
 	LOG_I("TS8001 uart cmd demo!");
     LOG_I("Copyright (c) Techstorm Semiconductor Inc.");
+    /* initialize other app peripherals */
 
+    uartServer_UartInit();
+    taskComm_TimeInit();
     /* initialize ble stack */
     tsBle_Init(uartServer_DevEvt_Process, uartServer_GapEvt_Process, NULL);
-    /* initialize other app peripherals */
-    taskComm_TimeInit();
-    uartServer_UartInit();
 }
 /******************************************************************************
  * Function:

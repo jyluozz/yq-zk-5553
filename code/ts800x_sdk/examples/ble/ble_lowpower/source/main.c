@@ -25,7 +25,6 @@
 
 #include "user_slave.h"
 #include "user_simple_profile.h"
-#include "vtimer_ctrl.h"
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -75,11 +74,9 @@ static inline void apps_SleepWakeup(void);
  * Overview: Initialize the required apps, and manage the apps process
  * Note:
  ******************************************************************************/
-void delay_us(uint32_t);
 int main(void)
 {
     SystemInit();
-    delay_us(2 * 1000 * 1000);
     apps_Initialize();
     apps_Process();
     while(1);
@@ -120,12 +117,11 @@ static inline void apps_Process(void)
 
         /* TODO other apps process except ble process as flow */
         /* Note: The running time of all tasks cannot exceed the BLE event interval */
-        userSlave_Change_SleepInterval();
-
+            userSlave_Change_SleepInterval();
         #ifdef TS_EN_WDG
         FEED_WTD(TS_FEED_WDG_TIME);
         #endif
-            start_vtmr_before_sleep(100*1000);
+
         #ifdef TS_EN_DEEP_SLEEP
         TS800X_SLEEP_CHECK();
         apps_SleepWakeup();

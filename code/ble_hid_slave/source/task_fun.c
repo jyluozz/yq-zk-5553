@@ -18,7 +18,7 @@
 #include "sleep_ctrl.h"
 #include "led_ctrl.h"
 #include "adc_ctrl.h"
-#include "flash_storage_manager.h"
+#include "ts800x_sleep.h"
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -26,7 +26,7 @@
 /******************************************************************************
  Quote External Variable Declaration
  ******************************************************************************/
-extern bool uc_EvSwitvchSts;
+
 /******************************************************************************
  Quote External Function Declaration
  ******************************************************************************/
@@ -34,13 +34,14 @@ extern bool uc_EvSwitvchSts;
 /******************************************************************************
  Local Macro Definition
  ******************************************************************************/
+#define SYSTEM_STANDBY_TIME_CNT 60000 // 10分钟 = 60000 * 10ms
 /******************************************************************************
  Local Type Definition
  ******************************************************************************/
 
 static uint8_t uctaskLoop_10ms = false;;
 static uint32_t s_ulTxconn_handle = BLE_INVALID_CONN_HANDLE;
-
+volatile uint32_t g_uscCnTimeoutCnt = 0;
 
 /******************************************************************************
  Local Const Definition
@@ -59,7 +60,7 @@ static void _TASK_FUN_WaitConLed(void);
 /******************************************************************************
  Local Function Definition
  ******************************************************************************/
-
+static void taskFUN_SystemStandbyProcess(void);
 
 
 /******************************************************************************
@@ -100,7 +101,6 @@ static void _TASK_FUN_Time5_Init(void)
  ******************************************************************************/
 void task_Init(void)
 {
-    flash_read_recor_ddata(&uc_EvSwitvchSts);
     taskFUN_Led_Init();
     adcCtrl_init();
     _TASK_FUN_Time5_Init();
@@ -118,6 +118,23 @@ void ts800x_LL_Timer_CaptureCompareCB(void)
 {
     uctaskLoop_10ms = true;
 }
+
+static void taskFUN_SystemStandbyProcess(void)
+{
+    // 超时待机
+    g_uscCnTimeoutCnt++;
+    if (SYSTEM_STANDBY_TIME_CNT <= g_uscCnTimeoutCnt)
+    {
+        g_uscCnTimeoutCnt = 0;
+        if (0 != userSever_GetConHandle())
+        {
+            tsBle_TerminateConnection(userSever_GetConHandle(), BT_ERR_REMOTE_USER_TERM_CONN);
+        }
+        taskFUN_ChangeLedType(LED_SPEED_STANDBY);
+    }
+}
+
+
 /******************************************************************************
  * Function:
  * PreCondition:
@@ -127,11 +144,13 @@ void ts800x_LL_Timer_CaptureCompareCB(void)
  ******************************************************************************/
 void task_main(void)
 {
+    static uint16_t adv_led_cnt = 0;
 
     if (true == uctaskLoop_10ms) // 10ms执行一次
     {
         uctaskLoop_10ms = false;
 
+        taskFUN_SystemStandbyProcess();
         /* 按键扫描和处理 */
         if (true != key_t.sts)
             keyCtrl_KeyScan(&key_t);
@@ -140,13 +159,20 @@ void task_main(void)
             keyCtrl_TypeProc(key_t);
             key_t.sts = false;
         }
+        // 摇杆扫描
+        if (userSever_GetConHandle() != 0)
+        {
+            keyCtrl_HSScan();
+        }
 
-        sleepCTRL_WkupSleep(); // 开机确认流程
-        taskFUN_WaitConLed();  // 开关机和广播的LED灯状态控制
-        keyCtrl_DevType();
-        
         if(false == uc_poweroff_flag)
         {
+            /** 电池电压采集 **/
+            if (LED_LOW_POWWER_STS != taskFUN_GetLedType())
+            {
+                adcCtrl_GetVoltage();
+            }
+
             /** notify数据处理 **/
             if (ANDROID == uc_CurConPhoneType)
                 userSlave_SendAndroid_HidReportProc_10ms(); // 安卓手机
@@ -160,23 +186,10 @@ void task_main(void)
             {
                 userSlave_Change_SleepInterval();
             }
-
-            /** 开启广播10秒后，变更广播间隔为300ms ，60秒后，变更广播间隔为50ms**/
-            if ((userSever_GetConHandle() == 0) && (LED_SPEED_LOW == taskFUN_GetLedType()))
-            {
-                adv_intervasl_type++;
-                if (1000 == adv_intervasl_type)
-                {
-                    userSever_AdvIntervalChange(480);
-                }
-                else if (7000 <= adv_intervasl_type)
-                {
-                    adv_intervasl_type = 0;
-                    userSever_AdvIntervalChange(64);
-                }
-            }
         }
-
+        sleepCTRL_WkupSleep(); // 开机确认流程
+        taskFUN_WaitConLed();  // 开关机和广播的LED灯状态控制
+        keyCtrl_PowerCtrl(); // 电源键控制开关机
     }
 }
 

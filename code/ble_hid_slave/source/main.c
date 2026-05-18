@@ -30,7 +30,7 @@
 #include "led_ctrl.h"
 #include "key_ctrl.h"
 #include "adc_ctrl.h"
-#include "vtimer_ctrl.h"
+#include "sleep_ctrl.h"
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -59,9 +59,9 @@ void SystemInit(void);
 /******************************************************************************
  Local Variable Definition
  ******************************************************************************/
-uint8_t ucWkup4sFlag=0;
+volatile uint8_t ucWkup4sFlag=0;
 uint32_t ul_DeepSleep_Cnt = 0;
-uint8_t uc_DeepSleep_1200 = 0;
+uint8_t uc_KeySleepFlag = 0;
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
@@ -109,10 +109,7 @@ static inline void apps_Initialize(void)
     /* initialize other app peripherals */
     task_Init();
     sleepCTRL_SleepInit();                  //休眠相关变量初始化
-    keyCtrl_Enable(KEY_PWR);                //电源键使能
     taskFUN_ChangeLedType(LED_SPEED_WKUP);  //使能休眠（状态灯开启，亮3秒后进入休眠）
-    // taskFUN_PowerOff();
-    // taskFUN_PowerOn();
 }
 /******************************************************************************
  * Function:
@@ -135,13 +132,12 @@ static inline void apps_Process(void)
 #ifdef TS_EN_WDG
         FEED_WTD(TS_FEED_WDG_TIME);
         #endif
-        if(uc_VtimerFlag)
-        {
-            start_vtmr_before_sleep(USER_DEF_SLEEP_ELPS);
-            ucWkup4sFlag = 1;
-        }
+
 #ifdef TS_EN_DEEP_SLEEP
-        TS800X_SLEEP_CHECK();
+        if (true == uc_poweroff_flag)
+            ts800x_Sleep_Check(SLEEPMODE_NOTIMER, TS_GPIO_WAKEUP_Power_MASK, TS_GPIO_nWAKEUP_Power_MASK);
+        else
+            ts800x_Sleep_Check(SLEEPMODE_NOTIMER, TS_GPIO_WAKEUP_MASK, TS_GPIO_nWAKEUP_MASK);
         apps_SleepWakeup();
 #endif
     }
@@ -159,60 +155,19 @@ static inline void apps_Process(void)
 #ifdef TS_EN_DEEP_SLEEP
 static inline void apps_SleepWakeup(void)
 {
-
-    if (ts800x_Sleep_WakeupSource())
-    {
+    static uint16_t s_usAdvLedCnt_cnt = 0;
+    if (ts800x_Sleep_WakeupSource()){
         uint32_t gpio_wakeup_source = ts800x_Sleep_Clear_Wakeup_Record();
-        if(gpio_wakeup_source)
-        {
-            if (true == uc_poweroff_flag)
-                uc_poweron_flag = true;
-            else
-                uc_sys_con_sleep_flag = false;
-            if(0 == uc_DeepSleep_1200)
-                taskFUN_ChangeLedType(LED_SPEED_WKUP);
-            else
-                uc_DeepSleep_1200 = 0;
-            ul_DeepSleep_Cnt = 0;
-            uc_VtimerFlag = 0;
-            stop_vtmr_after_wakeup();
-            keyCtrl_Enable(KEY_PWR);
+        if(gpio_wakeup_source){//GPIO唤醒
             TS800X_SLEEP_FLAG_CLR();
-            task_Init(); 
-        }
-    }
-    if ((1 == ucWkup4sFlag) && ((false == uc_poweroff_flag)||0 == uc_DeepSleep_1200))
-    {
-        ucWkup4sFlag = 0;
-        ul_DeepSleep_Cnt++;
-        /** 3min无操作，自动关机 **/
-        if (ul_DeepSleep_Cnt == 1800){
-            TS800X_SLEEP_FLAG_CLR();
+            if(true == g_ucStandby_flag){
+                g_ucStandby_flag = false;
+                taskFUN_ChangeLedType(LED_SPEED_LOW);
+                taskFUN_PowerOn();
+            }
             task_Init();
-            if (userSever_GetConHandle() != 0){
-                tsBle_TerminateConnection(userSever_GetConHandle(), 0x13);
-            }
-            taskFUN_ChangeLedType(LED_SPEED_TURNOFF);
-        }
-        else if (12000 <= ul_DeepSleep_Cnt)
-        {
-            ul_DeepSleep_Cnt = 0;
-            uc_VtimerFlag = 0;
-            stop_vtmr_after_wakeup();
-            uc_DeepSleep_1200 = 1;
-        }
-
-        if (userSever_GetConHandle() != 0){
-            adcCtrl_init();
-            keyCtrl_HSScan();
-            if (true == key_t.sts){
-                ul_DeepSleep_Cnt = 0;
-                TS800X_SLEEP_FLAG_CLR();
-                task_Init();
-            }
         }
     }
-
 }
 #endif
 /*******************************************************************************

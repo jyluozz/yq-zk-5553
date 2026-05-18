@@ -38,6 +38,7 @@
 #define GPIO_KEY_OUT_CLR(PIN) ts800x_LL_Gpio_Output_Clr(PIN)
 #define GPIO_KEY_OUT_CTRL(PIN,STS) ts800x_LL_Gpio_Set_Output(PIN,STS)
 #define GPIO_KEY_IN_INIT(PIN) ts800x_LL_Gpio_Init(PIN, TS_GPIO_MODE_INPUT_PULLUP, TS_GPIO_DRIVE_STRENTH3)
+#define GPIO_KEY_IN_FLOAT_INIT(PIN) ts800x_LL_Gpio_Init(PIN, TS_GPIO_MODE_INPUT_FLOATING, TS_GPIO_DRIVE_STRENTH3)
 #define GPIO_KEY_IN_READ(PIN) ts800x_LL_Gpio_Read_Input_PinState(PIN)
 //------------------------------------------------------------------------------
 //	type define
@@ -87,6 +88,7 @@ typedef enum
     E_LONG_PRESS_HOLD,				//long press interval trigger event
 	E_LONG_PRESS_UP,				//Long press pop-up event
 	E_ERROR_PRESS_UP,				//error event
+	E_DOUBLE_CLICK,				//double click event
     E_EVENT_NUM,					//event number
     E_NONE_PRESS,					//No keystroke event is triggered
 }KEY_EVENT_e;
@@ -133,5 +135,6 @@ void keyCtrl_Disable(uint16_t value);
 void keyCtrl_KeyScan(ST_KEY* key_t);
 void keyCtrl_TypeProc(ST_KEY key_t);
 void keyCtrl_HSScan(void);
-void keyCtrl_DevType(void);
+void keyCtrl_PowerCtrl(void);
+void taskFUN_KeyPowerGpio_Deinit(void);
 #endif

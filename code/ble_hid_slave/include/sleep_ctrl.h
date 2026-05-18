@@ -40,8 +40,9 @@ Provide External Macro Definition
  */
 extern uint8_t uc_poweron_flag;
 extern uint8_t uc_poweroff_flag;
+extern uint8_t g_ucStandby_flag;
 extern uint8_t uc_sys_con_sleep_flag;
-
+extern uint8_t g_ucPowerSts; /* 0=unknown, 1=on, 2=off */
 /******************************************************************************
  Provide External Function Definition
 ******************************************************************************/
@@ -53,6 +54,7 @@ void sleepCTRL_SleepInit(void);
 void sleepCTRL_WkupSleep(void);
 void taskFUN_PowerOff(void);
 void taskFUN_PowerOn(void);
+void sleepCTRL_Standby(void);
 /*******************************************************************************
  End of File
  ******************************************************************************/

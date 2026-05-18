@@ -91,8 +91,8 @@ static BLE_AD_ts _ScanResData[] ={};
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 /******************************************************************************
  Local Function Definition
@@ -121,9 +121,10 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
 
             tsBleSlave_Set_AdvData(_AdvData, ARRAY_SIZE(_AdvData));
             tsBleSlave_Set_AdvScanRspData(_ScanResData, 0);
-            userSimpleProfile_AddSvcItems();
             ts_fota_svc_AddSvcItems();
-            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_AddSvcItems();
+            
+            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
         case DEVEVT_READY: {
@@ -256,7 +257,7 @@ void _USER_SLAVE_Change_Interval(void)
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -271,7 +272,7 @@ static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **d
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     int ret = -1;
     if (_SlaveCtrl.notifyEnable) {

@@ -97,7 +97,7 @@ otp_cfg_t g_otp_cfg;
 
 #ifdef TS_FT_APP
 // FT power calibration
-uint32_t rf_rssi_cal, rf_rssi_avg;
+uint32_t rf_rssi_cal;
 #endif
 
 void ts800x_Otp_LoadCfgInfo()
@@ -196,15 +196,9 @@ void ts800x_Otp_LoadCfgInfo()
 
 #ifndef TS_NO_ADC_CAL
     // ADC_RES
-    #ifdef TS_ADC_RES_IGNORE_PARITY
-        if (g_otp_cfg.adc_res.raw == 0xffffffff) {
-            g_otp_cfg.adc_res.value = GPADC_RES_DEF;
-        }
-    #else
-        if (!OTP_CHECK_WORD_PARITY(g_otp_cfg.adc_res.raw, 4)) {
-            g_otp_cfg.adc_res.value = ADC_RES_DEF;
-	    }
-    #endif
+    if (!OTP_CHECK_WORD_PARITY(g_otp_cfg.adc_res.raw, 4)) {
+        g_otp_cfg.adc_res.value = ADC_RES_DEF;
+    }
     // ADC_VBAT
     if (!OTP_CHECK_WORD_PARITY(g_otp_cfg.adc_vbat_high.raw, 4)) {
         g_otp_cfg.adc_vbat_high.voltage = ADC_VBAT_HI_VOLT_DEF;
@@ -217,7 +211,6 @@ void ts800x_Otp_LoadCfgInfo()
 #endif  // !TS_NO_ADC_CAL
 #ifdef TS_FT_APP
     rf_rssi_cal = REG_RD(0x1F803FF0);
-    rf_rssi_avg = REG_RD(0x1F803FF4);
 #endif
 }
 
@@ -302,24 +295,17 @@ void ts800x_Otp_WriteCfgInfo(void)
     uint32_t orig_val = (*(reg32_t*)OTP_TEMP_ADDR);
     // Temperature, 4B
     if (!otp_check_parity((uint8_t*)&orig_val, 4)) {
-        uint32_t curr_val = g_rf_cfg.adc_poweron_temp | HP_OFFSET_SLOPE_DEF << 10 | CORNER_OFFSET_SLOPE_DEF << 15 | (g_rf_cfg.vtrim_offset & 0xF) << 20 | (g_rf_cfg.sx_offset & 0xF) << 24;
+        uint32_t curr_val = g_rf_cfg.gpadc_poweron_temp | HP_OFFSET_SLOPE_DEF << 10 | CORNER_OFFSET_SLOPE_DEF << 15 | (g_rf_cfg.vtrim_offset & 0xF) << 20 | (g_rf_cfg.sx_offset & 0xF) << 24;
         int is_even = !otp_check_parity((uint8_t*)&curr_val, 4);
         if (is_even) {
             curr_val |= 0x80000000;
         }
-        if (orig_val == 0xFFFFFFFF) {
-            otp_prg_word(OTP_TEMP_ADDR, curr_val);
-            if (!otp_check_parity((uint8_t*)OTP_TEMP_ADDR, 4)) {
-                // Mark Temp failure
-                OTP_PROG_RET |= (1 << 30);
-                OTP_RET_EXT = curr_val;
-            }
-        } else {
-            // Mark Temp OTP Already Exists
-            OTP_PROG_RET |= ((1 << 30) | 0x4000);
+        otp_prg_word(OTP_TEMP_ADDR, curr_val);
+        if (!otp_check_parity((uint8_t*)OTP_TEMP_ADDR, 4)) {
+            // Mark Temp failure
+            OTP_PROG_RET |= (1 << 30);
             OTP_RET_EXT = curr_val;
         }
-
     }
 
     // Corner, 2B
@@ -330,18 +316,11 @@ void ts800x_Otp_WriteCfgInfo(void)
         if (is_even) {
             curr_val |= 0x8000;
         }
-        if (orig_val == 0xFFFFFFFF) {
-
-            otp_prg_word(OTP_CORNER_ADDR, curr_val);
-            if (!otp_check_parity((uint8_t*)OTP_CORNER_ADDR, 2)) {
-                // Mark Corner failure
-                OTP_PROG_RET |= ((1 << 29) | curr_val);
-            }
-        } else {
-            // Mark Corner OTP Already Exists
-            OTP_PROG_RET |= ((1 << 29) | 0x2000 | curr_val);
+        otp_prg_word(OTP_CORNER_ADDR, curr_val);
+        if (!otp_check_parity((uint8_t*)OTP_CORNER_ADDR, 2)) {
+            // Mark Corner failure
+            OTP_PROG_RET |= ((1 << 29) | curr_val);
         }
-
     }
     // Finish
     OTP_PROG_RET |= (1<<31);

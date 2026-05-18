@@ -76,6 +76,7 @@ void GPIO_Handler(void)
         PHY_UpdateReq = true;
     }
     else if (ts800x_LL_Gpio_IT_Flag_Chk(TS_GPIO_PIN4)) {
+        ts800x_LL_Gpio_IT_Flag_Chk(TS_GPIO_PIN4);
         ts800x_LL_Gpio_IT_Flag_Clr(TS_GPIO_PIN4);
         MTU_UpdateReq = true;
     }

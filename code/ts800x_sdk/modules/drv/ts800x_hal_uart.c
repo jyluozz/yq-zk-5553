@@ -4,15 +4,7 @@
 static void UART_SetConfig(TS_HAL_UART_HANDLE_ts *huart)
 {
     int divisor = (SDK_HCLK_MHZ + (huart->Init.BaudRate / 2)) / huart->Init.BaudRate;
-	
-		// LCR[7] is writeable only when UART is not busy (USR[0] is zero)
-    while(huart->Instance->USR & 0x1)
-    {
-        if (huart->Instance->LSR & 0x1)
-        {
-           uint32_t i = huart->Instance->RBR;
-        }
-    } 
+
     //make uart device in idle state before starting to config
     huart->Instance->LCR |= UART_LCR_DLAB_Msk;
     huart->Instance->DLL = (divisor >> 4) & 0xff;
@@ -22,8 +14,7 @@ static void UART_SetConfig(TS_HAL_UART_HANDLE_ts *huart)
 
     //SetParity: NONE
     huart->Instance->FCR = UART_FCR_FIFOE_Msk | UART_FCR_RFIFOR_Msk | UART_FCR_XFIFOR_Msk | ( 0x03 << UART_FCR_RT_Pos);
-		huart->Instance->IER = 0;
-		int i = huart->Instance->LSR;
+
     huart->Instance->LCR = FIELD_BUILD(UART_LCR_DLS, huart->Init.WordLength) |
                             FIELD_BUILD(UART_LCR_STOP, huart->Init.StopBits) |
                             FIELD_BUILD(UART_LCR_PARITY, huart->Init.Parity);
@@ -38,7 +29,7 @@ __WEAK void HAL_UART_MspInit(TS_HAL_UART_HANDLE_ts *huart)
    */
 }
 
-void HAL_UART_MSP_DeInit(TS_HAL_UART_HANDLE_ts *huart)
+__WEAK void HAL_UART_MSP_DeInit(TS_HAL_UART_HANDLE_ts *huart)
 {
     int i;
   /* Prevent unused argument(s) compilation warning */
@@ -70,7 +61,6 @@ HAL_ACT_STATE_te ts800x_HAL_Uart_Init(TS_HAL_UART_HANDLE_ts *huart)
     {
         return HAL_ERROR;
     }
-		HAL_UART_MSP_DeInit(huart);
     /* CLK */
     REG_WRT_BITS(0x40000020, 5, 5, 1);
 
@@ -252,7 +242,7 @@ HAL_ACT_STATE_te ts800x_HAL_Uart_IT_Transmit(TS_HAL_UART_HANDLE_ts *huart, uint8
         huart->Tx_Env.XferCount = Size;
         huart->gState = HAL_UART_STATE_BUSY_TX;
         //LL_UART_SetTXTL(huart->UARTX,FIFO_TRABSMIT_TRIGGER_0BYTE);
-        huart->Instance->FCR |= UART_FCR_XFIFOR_Msk;
+        huart->Instance->FCR = UART_FCR_FIFOE_Msk | UART_FCR_XFIFOR_Msk;
         huart->Tx_Env.XferCount--;
         huart->Instance->THR = (*huart->Tx_Env.pBuffPtr++ & (uint8_t)0xFF);
         huart->Instance->IER |= UART_IER_ETBEI_Msk;
@@ -293,6 +283,41 @@ HAL_ACT_STATE_te ts800x_HAL_Uart_IT_Receive(TS_HAL_UART_HANDLE_ts *huart, uint8_
         return HAL_BUSY;
     }
 }
+
+// HAL_ACT_STATE_te ts800x_HAL_Uart_IT_ReceiveToIdle(TS_HAL_UART_HANDLE_ts *huart, uint8_t *pData, uint16_t Size)
+// {
+//     /* Check that a Rx process is not already ongoing */
+//     if (HAL_UART_STATE_READY == huart->RxState)
+//     {
+//         if ((NULL == pData) || (0 == Size))
+//         {
+//             return HAL_INVALIAD_PARAM;
+//         }
+
+//         REG_FIELD_WR(huart->UARTX->MCR, UART_MCR_DMAEN, 0);
+//         huart->Rx_Env.Interrupt.pBuffPtr = pData;
+//         huart->Rx_Env.Interrupt.XferCount = Size;
+//         huart->RxState = HAL_UART_STATE_BUSY_RX;
+
+//         if (8 > huart->Rx_Env.Interrupt.XferCount)
+//         {
+//             LL_UART_SetRXTL(huart->UARTX, FIFO_RECEIVE_TRIGGER_1BYTE);
+//         }
+//         else
+//         {
+//             LL_UART_SetRXTL(huart->UARTX, FIFO_RECEIVE_TRIGGER_8BYTE);
+//         }
+//         /* Enable the UART Data Register not empty Interrupt */
+//         huart->UARTX->RTOR = huart->RTOValue;
+//         REG_FIELD_WR(huart->UARTX->LCR, UART_LCR_RTOEN, 1);
+//         huart->UARTX->IER = UART_IT_RXRD | UART_IT_RTO;
+//         return HAL_OK;
+//     }
+//     else
+//     {
+//         return HAL_BUSY;
+//     }
+// }
 
 __WEAK void ts800x_HAL_Uart_TxCpltCB(TS_HAL_UART_HANDLE_ts *huart)
 {
@@ -364,16 +389,15 @@ static void UART_Receive_IT(TS_HAL_UART_HANDLE_ts *huart)
                 return;
             }
         }
+//        if (8 > huart->Rx_Env.XferCount)
+//        {
+//            huart->Instance->FCR = UART_FCR_FIFOE_Msk | UART_FCR_RFIFOR_Msk | (0x00 << UART_FCR_RT_Pos); // 1 char
+//        }
+//        else
+//        {
+//            huart->Instance->FCR = UART_FCR_FIFOE_Msk | UART_FCR_RFIFOR_Msk | (0x02 << UART_FCR_RT_Pos); // 1/2 full=8
+//        }
     }
-		else
-		{
-
-			uint8_t i = (uint8_t)(huart->Instance->RBR & (uint8_t)0xFF);
-			i = huart->Instance->LSR;
-			i = huart->Instance->MSR;
-			i = huart->Instance->USR;
-				 
-		}
 }
 
 void ts800x_HAL_UartX_IRQHandler(TS_HAL_UART_HANDLE_ts *huart)
@@ -390,6 +414,8 @@ void ts800x_HAL_UartX_IRQHandler(TS_HAL_UART_HANDLE_ts *huart)
         UART_Receive_IT(huart);
     }
 }
+//     uint32_t isrflags   = huart->UARTX->IFM;
+//     uint32_t status_reg = huart->UARTX->SR;
 
 
 void ts800x_HAL_Uart_Wait_Idle(uint32_t * uart_base_addr)

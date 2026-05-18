@@ -16,7 +16,7 @@
 #include "ts_ble_def.h"
 
 //#include "ts800x_config.h"
-#if (BLE_CFG_ROLE_MASTER & BLE_CFG_ROLE_TYPE)
+#if 1
 #ifdef TS_BLE_HOST_V0
 #include "host/gatt.h"
 #include "host/att.h"
@@ -88,8 +88,8 @@ typedef void (*SCAN_INFO_CB_t)(const BLE_ADDR_ts *rep_addr, int8_t rssi, uint8_t
  * @brief Ble master gatt service discover event callback function definitions.
  * @param conn_handle - the handle is the target slave that is connected.
  * @param uuid_attr_handle - target discover uuid attr handle.
- * @param uuid - return target discover uuid.
- * @param disc_done - true: means service is discover complete, not find target uuid; false: means unfinished, found target uuid, can discover next uuid.
+ * @param uuid - target discover uuid.
+ * @param disc_done - true: means service is discover complete, false: means unfinished.
  */
 typedef void (*GATT_SVC_DISC_CB_t)(uint32_t conn_handle, uint16_t uuid_attr_handle, const BLE_UUID_ts *uuid, bool disc_done);
 /**

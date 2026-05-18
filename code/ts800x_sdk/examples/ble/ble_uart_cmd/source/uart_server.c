@@ -146,8 +146,8 @@ TS_HAL_UART_HANDLE_ts UART_Config;
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 
 static void _USER_MASTER_SvcDiscCB(uint32_t conn_handle, uint16_t uuid_attr_handle, const BLE_UUID_ts *uuid, bool disc_done);
@@ -167,17 +167,15 @@ explain:    uart0 init function
 *******************************************************************************/
 void uartServer_UartInit(void)
 {
+    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN20, TS_GPIO20_UART0_RX);
+    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN21, TS_GPIO21_UART0_TX);
+
     UART_Config.Instance = UART0;
     UART_Config.Init.BaudRate = 115200;
     UART_Config.Init.WordLength = UART_BYTESIZE8;
     UART_Config.Init.StopBits = UART_STOPBITS1;
     UART_Config.Init.Parity = UART_NOPARITY;
     ts800x_HAL_Uart_Init(&UART_Config);
-
-    ts800x_LL_Gpio_Init(TS_GPIO_PIN20, TS_GPIO_MODE_INPUT_PULLUP, TS_GPIO_DRIVE_STRENTH1);
-    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN20, TS_GPIO20_UART0_RX);
-    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN21, TS_GPIO21_UART0_TX);
-
     /* Enable interrupt */
     NVIC_EnableIRQ(UART0_IRQn);
 
@@ -268,7 +266,7 @@ void uartServer_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             //tsBleSlave_Set_AdvData((BLE_AD_ts *)_AdvData,  ARRAY_SIZE(_AdvData));
             //tsBleSlave_Set_AdvScanRspData(_ScanResData, 0);
             userSimpleProfile_AddSvcItems();
-            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
         break;
         }
         case DEVEVT_READY: {
@@ -379,27 +377,27 @@ void uartServer_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INF
 /*Slave function==========================================================================================================================
 =========================================================================================================================================*/
 /*******************************************************************************
-function:	static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle,
+function:	static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle,
                                              const uint8_t **data, uint16_t *len)
 param:   conn_handle  connection handle
             **data  data
             *len  data length
 explain:    user slave service send data to master
 *******************************************************************************/
-static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
 }
 /*******************************************************************************
-function:	static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, 
+function:	static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, 
                                                 const uint8_t *data, uint16_t len)
 param:   conn_handle  connection handle
             **data  data
             *len  data length
 explain:    user slave service receive data from master
 *******************************************************************************/
-static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     LOG_I("ble recv data len: %d", len);
 	TS800X_SLEEP_FLAG_CLR();

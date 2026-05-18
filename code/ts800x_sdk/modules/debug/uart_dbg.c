@@ -117,14 +117,15 @@ static TS_HAL_UART_HANDLE_ts LOG_UART_Config;
 
 void uart_dbg_init(void)
 {
+    ts800x_LL_Gpio_Set_Func(TS_LOG_UART_RX_PIN, TS_LOG_UART_RX_FUNC);
+    ts800x_LL_Gpio_Set_Func(TS_LOG_UART_TX_PIN, TS_LOG_UART_TX_FUNC);
+
     LOG_UART_Config.Instance = TS_LOG_UART_CH;
     LOG_UART_Config.Init.BaudRate = TS_LOG_UART_BAUDRATE;
     LOG_UART_Config.Init.WordLength = UART_BYTESIZE8;
     LOG_UART_Config.Init.StopBits = UART_STOPBITS1;
     LOG_UART_Config.Init.Parity = UART_NOPARITY;
     ts800x_HAL_Uart_Init(&LOG_UART_Config);
-    ts800x_LL_Gpio_Set_Func(TS_LOG_UART_RX_PIN, TS_LOG_UART_RX_FUNC);
-    ts800x_LL_Gpio_Set_Func(TS_LOG_UART_TX_PIN, TS_LOG_UART_TX_FUNC);
 }
 
  void uart_dbg_deinit(void)

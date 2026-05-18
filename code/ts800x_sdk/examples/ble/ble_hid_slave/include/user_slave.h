@@ -65,7 +65,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result);
  * @return
  */
 void userSlave_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO_tu *gap_evt_info, uint32_t conn_handle);
-
+void userSlave_Change_SleepInterval(void);
 /**
  * @brief
  * @note

@@ -135,8 +135,8 @@ static uint8_t rcv_buf[MAX_UART_RX_BUF_LEN] = {0};
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 static uint8_t _USER_BLE_MapValidDevIdx(uint8_t flag);
 static void _USER_BLE_ReportScanInfo(const BLE_ADDR_ts *rep_addr, int8_t rssi, uint8_t adv_type, SIMPLE_NETWORK_BUF_ts *buf);
@@ -171,15 +171,12 @@ void userBle_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             LOG_I("Ble initializing!");
             /* mac addr must be set before ble ready */
 
-            TS800X_SLEEP_FLAG_CLR();
+            TS800X_SLEEP_FLAG_SET();
             _SlaveCtrl.connHandle = BLE_INVALID_CONN_HANDLE;
 
             cur_wk_st = BWR_SLAVE;
 
-            tsBleSlave_Set_AdvInterval(ADV_INTVL_VAL, ADV_INTVL_VAL);
-            tsBleMaster_Set_ScanIntervalWindow(SCAN_INTVL_VAL, SCAN_WIN_VAL);
-            userSimpleProfile_AddSvcItems();
-            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+
             break;
         }
         case DEVEVT_READY: {
@@ -194,7 +191,10 @@ void userBle_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             for (int i = 1; i < BLE_CONN_NUM_MAX; i++) {
                 bt_addr_list[i][DEV_FLAG_POS] = 0xFF;
             }
-
+            tsBleSlave_Set_AdvInterval(ADV_INTVL_VAL, ADV_INTVL_VAL);
+            tsBleMaster_Set_ScanIntervalWindow(SCAN_INTVL_VAL, SCAN_WIN_VAL);
+            userSimpleProfile_AddSvcItems();
+            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             LOG_I("conn num max: %d, slave num: %d, master num: %d", BLE_CONN_NUM_MAX, MAX_SLAVE_CNNT_NR, MAX_MASTER_CNNT_NR);
             for (int i = 0; i < BLE_CONN_NUM_MAX; i++) {
                 LOG_I("bt_addr_list[%d]={%d:%02x:%02x:%02x:%02x:%02x:%02x:%x}", i,
@@ -320,7 +320,7 @@ void userBle_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO_t
         }
         case GAPEVT_CONN_PARAM_REQ: {
             BLE_GAP_CONN_PARAM_REQ_ts param_req = *(BLE_GAP_CONN_PARAM_REQ_ts *)gap_evt_info;
-            LOG_I("conn param req: {itvmin[%d], itvmax[%d], latency[%d], timeout[%d]}",
+            LOG_I("conn param req: param->{itvmin[%d], itvmax[%d], latency[%d], timeout[%d]}",
                     param_req.connParam->intervalMin, param_req.connParam->intervalMax, param_req.connParam->latency, param_req.connParam->timeout);
             break;
         }
@@ -378,7 +378,7 @@ void userBle_Process(void)
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -393,7 +393,7 @@ static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **d
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     int ret = -1;
     if (_SlaveCtrl.notifyEnable) {
@@ -563,7 +563,6 @@ static void _USER_MASTER_SvcDiscCB(uint32_t cn_hdl, uint16_t attr_hdl, const BLE
  ******************************************************************************/
 static bool _USER_Cmd_Init(void)
 {
-    ts800x_LL_Gpio_Init(TS_CMD_CTRL_UART_RX_PIN, TS_GPIO_MODE_INPUT_PULLUP, TS_GPIO_DRIVE_STRENTH1);
     ts800x_LL_Gpio_Set_Func(TS_CMD_CTRL_UART_RX_PIN, TS_CMD_CTRL_UART_RX_FUNC);
     ts800x_LL_Gpio_Set_Func(TS_CMD_CTRL_UART_TX_PIN, TS_CMD_CTRL_UART_TX_FUNC);
 

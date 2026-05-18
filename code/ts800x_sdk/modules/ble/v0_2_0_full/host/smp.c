@@ -21,10 +21,12 @@
 #define LOG_ERR printf
 */
 
+#define SMP_CMD_HANDLE_MAX   (0x0E)
 #define SMP_TIMEOUT K_SECONDS(30)
+#define BT_SMP_AUTH_MASK_SC	0x0f
 
 #if defined(CONFIG_BT_SIGNING)
-#define SIGN_DIST BT_SMP_DIST_SIGN_KEY
+#define SIGN_DIST BT_SMP_DIST_SIGN
 #else
 #define SIGN_DIST 0
 #endif
@@ -35,19 +37,24 @@
 #define ID_DIST 0
 #endif
 
-#define LINK_DIST 0
-
-#define RECV_KEYS (BT_SMP_DIST_ENC_KEY | BT_SMP_DIST_ID_KEY | SIGN_DIST | LINK_DIST)
-#define SEND_KEYS (BT_SMP_DIST_ENC_KEY | ID_DIST | SIGN_DIST | LINK_DIST)
-
-#define RECV_KEYS_SC (RECV_KEYS & ~(BT_SMP_DIST_ENC_KEY))
-#define SEND_KEYS_SC (SEND_KEYS & ~(BT_SMP_DIST_ENC_KEY))
-
 #if defined(CONFIG_BT_BONDABLE)
 #define BT_SMP_AUTH_BONDING_FLAGS BT_SMP_AUTH_BONDING
 #else
 #define BT_SMP_AUTH_BONDING_FLAGS 0
-#endif /* CONFIG_BT_BONDABLE */
+#endif
+
+#define LINK_DIST 0
+
+#define RECV_KEYS (BT_SMP_DIST_ENC_KEY | BT_SMP_DIST_ID_KEY | SIGN_DIST | LINK_DIST)
+#define SEND_KEYS (BT_SMP_DIST_ENC_KEY | ID_DIST | SIGN_DIST | LINK_DIST)
+#define RECV_KEYS_SC (RECV_KEYS & ~(BT_SMP_DIST_ENC_KEY))
+#define SEND_KEYS_SC (SEND_KEYS & ~(BT_SMP_DIST_ENC_KEY))
+
+#if defined(CONFIG_BT_SMP_OOB_LEGACY_PAIR_ONLY)
+#define BT_SMP_AUTH_DEFAULT (BT_SMP_AUTH_BONDING_FLAGS)
+#else
+#define BT_SMP_AUTH_DEFAULT (BT_SMP_AUTH_BONDING_FLAGS | BT_SMP_AUTH_SC)
+#endif
 
 #if defined(CONFIG_BT_FIXED_PASSKEY)
 #define DISPLAY_FIXED(smp) (CONFIG_BT_FIXED_PASSKEY && \
@@ -55,12 +62,6 @@
 			    (smp)->method == PASSKEY_DISPLAY)
 #else
 #define DISPLAY_FIXED(conn) 0
-#endif /* CONFIG_BT_FIXED_PASSKEY */
-
-#if defined(CONFIG_BT_SMP_OOB_LEGACY_PAIR_ONLY)
-#define BT_SMP_AUTH_DEFAULT (BT_SMP_AUTH_BONDING_FLAGS)
-#else
-#define BT_SMP_AUTH_DEFAULT (BT_SMP_AUTH_BONDING_FLAGS | BT_SMP_AUTH_SC)
 #endif
 
 static bool sc_supported;
@@ -88,16 +89,6 @@ void bt_smp_set_mitm(uint8_t flag)
 }
 #endif
 
-enum pairing_method {
-	JUST_WORKS,			/* JustWorks pairing */
-	PASSKEY_INPUT,		/* Passkey Entry input */
-	PASSKEY_DISPLAY,	/* Passkey Entry display */
-	PASSKEY_CONFIRM,	/* Passkey confirm, Numeric Comparison */
-	PASSKEY_ROLE,		/* Passkey Entry depends on role */
-	LE_SC_OOB,			/* LESC Out of Band */
-	LEGACY_OOB,			/* Legacy Out of Band */
-};
-
 #if !defined(CONFIG_BT_SMP_SC_PAIR_ONLY)
 /* based on table 2.8 Core Spec 2.3.5.1 Vol. 3 Part H */
 static const uint8_t gen_method_legacy[5 /* remote */][5 /* local */] = {
@@ -124,27 +115,20 @@ enum {
     SMP_FLAG_CFM_DELAYED,	/* if confirm should be send when TK is valid */
 	SMP_FLAG_ENC_PENDING,	/* if waiting for an encryption change event */
 	SMP_FLAG_KEYS_DISTR,	/* if keys distribution phase is in progress */
-	SMP_FLAG_PAIRING,	    /* if pairing is in progress */
-	SMP_FLAG_TIMEOUT,	    /* if SMP timeout occurred */
-	SMP_FLAG_SC,		    /* if LE Secure Connections is used */
-	SMP_FLAG_PKEY_SEND,	    /* if should send Public Key when available */
+	SMP_FLAG_PAIRING,	/* if pairing is in progress */
+	SMP_FLAG_TIMEOUT,	/* if SMP timeout occurred */
+	SMP_FLAG_SC,		/* if LE Secure Connections is used */
+	SMP_FLAG_PKEY_SEND,	/* if should send Public Key when available */
 	SMP_FLAG_DHKEY_PENDING,	/* if waiting for local DHKey */
 	SMP_FLAG_DHKEY_GEN,     /* if generating DHKey */
 	SMP_FLAG_DHKEY_SEND,	/* if should generate and send DHKey Check */
-	SMP_FLAG_USER,		    /* if waiting for user input */
-	SMP_FLAG_DISPLAY,       /* if display_passkey() callback was called */
+	SMP_FLAG_USER,		/* if waiting for user input */
 	SMP_FLAG_OOB_PENDING,	/* if waiting for OOB data */
-	SMP_FLAG_BOND,		    /* if bonding */
+	SMP_FLAG_BOND,		/* if bonding */
 	SMP_FLAG_SC_DEBUG_KEY,	/* if Secure Connection are using debug key */
-	SMP_FLAG_SEC_REQ,	    /* if Security Request was sent/received */
+	SMP_FLAG_SEC_REQ,	/* if Security Request was sent/received */
 	SMP_FLAG_DHCHECK_WAIT,	/* if waiting for remote DHCheck (as periph) */
-//	SMP_FLAG_DERIVE_LK,	    /* if Link Key should be derived */
-	// SMP_FLAG_BR_CONNECTED,	/* if BR/EDR channel is connected */
-	// SMP_FLAG_BR_PAIR,	    /* if should start BR/EDR pairing */
-//	SMP_FLAG_CT2,		    /* if should use H7 for keys derivation */
 
-	/* Total number of flags - must be at the end */
-//	SMP_NUM_FLAGS,
 };
 
 /* SMP specific context */
@@ -169,19 +153,19 @@ static struct bt_smp {
 	uint8_t				tk[16];
 
     /* Remote Public Key for LE SC */
-    uint8_t             pkey[BT_PUB_KEY_LEN];
+    uint8_t pkey[BT_PUB_KEY_LEN];
 
     /* DHKey */
-//    uint8_t             dhkey[BT_DH_KEY_LEN];
+    // uint8_t dhkey[BT_DH_KEY_LEN];
 
     /* Remote DHKey check */
-    uint8_t             e[16];
+    uint8_t e[16];
 
     /* MacKey */
-    uint8_t             mackey[16];
+    uint8_t mackey[16];
 
     /* LE SC passkey */
-	uint32_t			passkey;
+	uint32_t				passkey;
 
 
 	/* Type of method used for pairing */
@@ -195,12 +179,6 @@ static struct bt_smp {
 
 	/* LE SC passkey round */
 	uint8_t				passkey_round;
-
-	/* LE SC local OOB data */
-	// const struct bt_le_oob_sc_data	*oobd_local;
-
-	/* LE SC remote OOB data */
-	// const struct bt_le_oob_sc_data	*oobd_remote;
 
 	/* Local key distribution */
 	uint8_t				local_dist;
@@ -294,26 +272,24 @@ void bt_set_bondable(bool enable)
 	bondable = enable;
 }
 
-#if defined (CONFIG_BT_ECC)
-static bool le_sc_supported(void)
-{
-    /*
-     * If controller based ECC is to be used it must support
-     * "LE Read Local P-256 Public Key" and "LE Generate DH Key" commands.
-     * Otherwise LE SC are not supported.
-     */
+// static bool le_sc_supported(void)
+// {
+//     /*
+//      * If controller based ECC is to be used it must support
+//      * "LE Read Local P-256 Public Key" and "LE Generate DH Key" commands.
+//      * Otherwise LE SC are not supported.
+//      */
 
-    #if defined (CONFIG_BT_SMP_OOB_LEGACY_PAIR_ONLY)
-    if (CONFIG_BT_SMP_OOB_LEGACY_PAIR_ONLY)
-    {
-        return false;
-    }
-    #endif
+//     #if defined (CONFIG_BT_SMP_OOB_LEGACY_PAIR_ONLY)
+//     if (CONFIG_BT_SMP_OOB_LEGACY_PAIR_ONLY)
+//     {
+//         return false;
+//     }
+//     #endif
 
-    return BT_CMD_TEST(bt_dev.supported_commands, 34, 1) &&
-           BT_CMD_TEST(bt_dev.supported_commands, 34, 2);
-}
-#endif
+//     return BT_CMD_TEST(bt_dev.supported_commands, 34, 1) &&
+//            BT_CMD_TEST(bt_dev.supported_commands, 34, 2);
+// }
 
 #if defined(CONFIG_BT_FIXED_PASSKEY)
 int bt_passkey_set(unsigned int passkey)
@@ -360,7 +336,7 @@ int bt_passkey_set(unsigned int passkey)
 // }
 
 static int smp_c1(const uint8_t *key, const uint8_t *r, const uint8_t *preq, const uint8_t *pres,
-                    const bt_addr_le_t *ia, const bt_addr_le_t *ra, uint8_t *out)
+const bt_addr_le_t *ia, const bt_addr_le_t *ra, uint8_t *out)
 {
 	uint8_t p1[16], p2[16];
 	int err;
@@ -371,7 +347,6 @@ static int smp_c1(const uint8_t *key, const uint8_t *r, const uint8_t *preq, con
 	memcpy(p1 + 2, preq, 7);
 	memcpy(p1 + 9, pres, 7);
 
-	/* c1 = e(k, e(k, r XOR p1) XOR p2) */
 	for(int i = 0;i < 16;i++)
 		p1[i] ^= r[i];
 
@@ -380,7 +355,6 @@ static int smp_c1(const uint8_t *key, const uint8_t *r, const uint8_t *preq, con
 		return err;
 	}
 
-	/* ra is concatenated with ia and padding to generate p2 */
 	/*p2 = padding || ia || ra*/
 	memcpy(p2, ra->a.val, 6);
 	memcpy(p2 + 6, ia->a.val, 6);
@@ -391,23 +365,11 @@ static int smp_c1(const uint8_t *key, const uint8_t *r, const uint8_t *preq, con
 
 	return bt_encrypt_le(key, p2, out);
 }
-#endif /* !CONFIG_BT_SMP_SC_PAIR_ONLY */
 
-#if !defined(CONFIG_BT_SMP_SC_PAIR_ONLY)
 static int smp_s1(const uint8_t *key, const uint8_t *r1, const uint8_t *r2, uint8_t *out)
 {
-	/* The most significant 64-bits of r1 are discarded to generate
-	 * r1' and the most significant 64-bits of r2 are discarded to
-	 * generate r2'.
-	 * r1' is concatenated with r2' to generate r' which is used as
-	 * the 128-bit input parameter plaintextData to security function e:
-	 *
-	 *    r' = r1' || r2'
-	 */
 	memcpy(out, r2, 8);
 	memcpy(out + 8, r1, 8);
-
-	/* s1(k, r1 , r2) = e(k, r') */
 	return bt_encrypt_le(key, out, out);
 }
 #endif
@@ -417,8 +379,6 @@ static simple_buf_t *smp_create_pdu(uint8_t op, size_t len)
     struct bt_smp_hdr *hdr;
     simple_buf_t *buf;
 
-    /* Don't if session had already timed out */
-    // TODO
     buf = bt_l2cap_create_pdu(sizeof(struct bt_smp_hdr) + len);
     if (!buf)
     {
@@ -538,8 +498,8 @@ static bool update_keys_check(struct bt_conn *conn, struct bt_keys *keys)
         {
             return false;
         }
-        #else
-        if ((keys->id == conn->id))
+		#else
+		if ((keys->id == conn->id))
         {
             return false;
         }
@@ -805,7 +765,6 @@ static uint8_t remote_sec_level_reachable(struct bt_conn *conn)
 }
 
 static void smp_pairing_complete(struct bt_conn *conn, uint8_t status);
-
 static void smp_timeout(struct sys_work *work)
 {
    LOG_ERR("SMP Timeout\n");
@@ -820,7 +779,7 @@ static void smp_timeout(struct sys_work *work)
 
 static int smp_init(struct bt_conn *conn)
 {
-    /* Initialize SMP context exluding L2CAP channel context and anything
+	 /* Initialize SMP context exluding L2CAP channel context and anything
      * else declared after.
      */
     //TODO: May have to re-consider the logic here
@@ -836,7 +795,7 @@ static int smp_init(struct bt_conn *conn)
     *(uint32_t *)(smp.prnd + 8)  = (rnd_val << 6) | (rnd_val >> 6);
     *(uint32_t *)(smp.prnd + 12) = (rnd_val << 9) | (rnd_val >> 9);
 
-    /* Generate local random number */
+    // /* Generate local random number */
     // if (bt_hci_le_rand(smp.prnd, 16))
     // {
     //     LOG_ERR("Failed to generate local random number\n");
@@ -858,7 +817,7 @@ static int smp_init(struct bt_conn *conn)
 
 static void smp_reset(struct bt_conn *conn)
 {
-	/* Clear flags fle_sc_supportedeling of timeout fails. The SMP context
+	/* Clear flags first in case canceling of timeout fails. The SMP context
      * shall be marked as timed out in that case.
      */
 	smp.flags = 0;
@@ -869,7 +828,7 @@ static void smp_reset(struct bt_conn *conn)
      */
     (void)sys_work_cancel_delayable(&smp.work);
 
-    smp.method = JUST_WORKS;    // TS_SMP_DFT_METHOD;
+    smp.method = TS_SMP_DFT_METHOD;
 	smp.allowed_cmds = 0;
 
     // conn->le.keys = NULL;
@@ -889,7 +848,7 @@ static void smp_reset(struct bt_conn *conn)
 
 void bt_smp_connected(struct bt_conn *conn)
 {
-    LOG_DBG("SMP Connected");
+    LOG_DBG("SMP Connected\n");
 
     smp_keys_find(conn);
 
@@ -899,7 +858,7 @@ void bt_smp_connected(struct bt_conn *conn)
 
 void bt_smp_disconnected(struct bt_conn *conn)
 {
-    LOG_DBG("SMP Disconnected");
+    LOG_DBG("SMP Disconnected\n");
 
     struct bt_keys *keys = conn->le.keys;
 
@@ -986,7 +945,6 @@ static uint8_t legacy_request_tk(struct bt_conn *conn)
 
         if (smp_auth_cb && smp_auth_cb->passkey_display)
         {
-            WRITE_BIT(smp.flags, SMP_FLAG_DISPLAY, 1);
             smp_auth_cb->passkey_display(conn, passkey);
         }
 
@@ -994,7 +952,7 @@ static uint8_t legacy_request_tk(struct bt_conn *conn)
 
         break;
     case PASSKEY_INPUT:
-        WRITE_BIT(smp.flags, SMP_FLAG_USER, 1);
+		WRITE_BIT(smp.flags, SMP_FLAG_USER, 1);
         smp_auth_cb->passkey_entry(conn);
         break;
     case JUST_WORKS:
@@ -1010,7 +968,7 @@ static uint8_t legacy_request_tk(struct bt_conn *conn)
 #if defined(CONFIG_BT_PERIPHERAL)
 static uint8_t send_pairing_rsp(struct bt_conn *conn)
 {
-    LOG_DBG("send pairing rsp\n");
+    LOG_DBG("send_pairing_rsp\n");
 	struct bt_smp_pairing *rsp;
 	simple_buf_t *rsp_buf;
 
@@ -1032,7 +990,7 @@ static uint8_t legacy_pairing_req(struct bt_conn *conn)
 	const struct bt_conn_auth_cb *smp_auth_cb = bt_auth;
     uint8_t ret;
 
-    LOG_DBG("legacy pairing req\n");
+    LOG_DBG("legacy_pairing_req\n");
 
     ret = legacy_request_tk(conn);
     if (ret)
@@ -1042,8 +1000,8 @@ static uint8_t legacy_pairing_req(struct bt_conn *conn)
 
     /* ask for consent if pairing is not due to sending SecReq*/
     if ((DISPLAY_FIXED(&smp) || smp.method == JUST_WORKS) &&
-        ((smp.flags & (BIT(SMP_FLAG_SEC_REQ))) == 0) &&
-        smp_auth_cb && smp_auth_cb->pairing_confirm)
+        ((smp.flags & (BIT(SMP_FLAG_SEC_REQ))) == 0) && smp_auth_cb &&
+        smp_auth_cb->pairing_confirm)
     {
 		WRITE_BIT(smp.flags, SMP_FLAG_USER, 1);
         smp_auth_cb->pairing_confirm(conn);
@@ -1051,7 +1009,7 @@ static uint8_t legacy_pairing_req(struct bt_conn *conn)
     }
 
 	WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_CONFIRM, 1);
-	WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_KEYPRESS_NOTIFY, 1);
+	WRITE_BIT(smp.allowed_cmds, BT_SMP_KEYPRESS_NOTIFICATION, 1);
     return send_pairing_rsp(conn);
 }
 #endif /* CONFIG_BT_PERIPHERAL */
@@ -1065,8 +1023,8 @@ static uint8_t smp_pairing_req(struct bt_conn *conn, simple_buf_t *buf)
     struct bt_smp_pairing *rsp;
     uint8_t err;
 
-    LOG_DBG("paring req: io_capability 0x%02X, oob_flag 0x%02X, auth_req 0x%02X, "
-            "max_key_size 0x%02X, init_key_dist 0x%02X, resp_key_dist 0x%02X",
+    LOG_DBG("req: io_capability 0x%02X, oob_flag 0x%02X, auth_req 0x%02X, "
+            "max_key_size 0x%02X, init_key_dist 0x%02X, resp_key_dist 0x%02X\n",
             req->io_capability, req->oob_flag, req->auth_req, req->max_key_size, req->init_key_dist,
             req->resp_key_dist);
 
@@ -1121,7 +1079,7 @@ static uint8_t smp_pairing_req(struct bt_conn *conn, simple_buf_t *buf)
 
     if ((rsp->auth_req & BT_SMP_AUTH_BONDING) && (req->auth_req & BT_SMP_AUTH_BONDING))
     {
-        LOG_DBG("auth req bonding");
+        LOG_DBG("Device bondable\n");
 		WRITE_BIT(smp.flags, SMP_FLAG_BOND, 1);
     }
 	#if defined (CONFIG_BT_BONDING_REQUIRED)
@@ -1158,7 +1116,7 @@ static uint8_t smp_pairing_req(struct bt_conn *conn, simple_buf_t *buf)
     }
 
     LOG_DBG("rsp: io_capability 0x%02X, oob_flag 0x%02X, auth_req 0x%02X, "
-            "max_key_size 0x%02X, init_key_dist 0x%02X, resp_key_dist 0x%02X",
+            "max_key_size 0x%02X, init_key_dist 0x%02X, resp_key_dist 0x%02X\n",
             rsp->io_capability, rsp->oob_flag, rsp->auth_req, rsp->max_key_size, rsp->init_key_dist,
             rsp->resp_key_dist);
 
@@ -1182,7 +1140,7 @@ static uint8_t smp_pairing_req(struct bt_conn *conn, simple_buf_t *buf)
     	return 0;
     }
 	#else
-    if ((DISPLAY_FIXED(&smp) || smp.method == JUST_WORKS) &&
+	if ((DISPLAY_FIXED(&smp) || smp.method == JUST_WORKS) &&
         ((smp.flags & (BIT(SMP_FLAG_SEC_REQ))) == 0)  && smp_auth_cb &&
         smp_auth_cb->pairing_confirm)
     {
@@ -1264,7 +1222,7 @@ static uint8_t smp_send_pairing_confirm(struct bt_conn *conn)
 #if !defined (CONFIG_BT_SMP_SC_PAIR_ONLY)
 static uint8_t legacy_send_pairing_confirm(struct bt_conn *conn)
 {
-    LOG_DBG("legacy send pairing confirm");
+    LOG_DBG("legacy_send_pairing_confirm\n");
     struct bt_smp_pairing_confirm *req;
     simple_buf_t *buf;
 
@@ -1278,7 +1236,7 @@ static uint8_t legacy_send_pairing_confirm(struct bt_conn *conn)
 
     if (smp_c1(smp.tk, smp.prnd, smp.preq, smp.prsp, &conn->le.init_addr, &conn->le.resp_addr, req->val))
     {
-        LOG_ERR("   --> Failed to calculate confirm value\n");
+        LOG_ERR("Failed to calculate confirm value\n");
         simple_buf_free(buf);
         return BT_SMP_ERR_UNSPECIFIED;
     }
@@ -1290,7 +1248,7 @@ static uint8_t legacy_send_pairing_confirm(struct bt_conn *conn)
 
 static uint8_t legacy_pairing_confirm(struct bt_conn *conn)
 {
-    LOG_DBG("legacy pairing confirm");
+    LOG_DBG("legacy_pairing_confirm\n");
 
 	#if defined (CONFIG_BT_CENTRAL)
     if (conn->role == BT_HCI_ROLE_CENTRAL)
@@ -1303,7 +1261,7 @@ static uint8_t legacy_pairing_confirm(struct bt_conn *conn)
 	#if defined (CONFIG_BT_PERIPHERAL)
     if ((smp.flags & (BIT(SMP_FLAG_USER))) == 0)
     {
-        LOG_DBG("   --> Ready to exchange random values\n");
+        LOG_DBG("Ready to exchange random values\n");
 		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_RANDOM, 1);
         return legacy_send_pairing_confirm(conn);
     }
@@ -1316,7 +1274,7 @@ static uint8_t legacy_pairing_confirm(struct bt_conn *conn)
 
 static uint8_t smp_send_pairing_random(struct bt_conn *conn)
 {
-    LOG_DBG("smp send pairing random");
+    LOG_DBG("smp_send_pairing_random\n");
     struct bt_smp_pairing_random *req;
     simple_buf_t *rsp_buf;
 
@@ -1338,15 +1296,14 @@ static uint8_t smp_pairing_confirm(struct bt_conn *conn, simple_buf_t *buf)
 {
     struct bt_smp_pairing_confirm *req = (void *)buf->data;
 
-    LOG_DBG("smp pairing confirm");
-    WRITE_BIT(smp.flags, SMP_FLAG_DISPLAY, 0);
+    LOG_DBG("smp_pairing_confirm\n");
 
     memcpy(smp.pcnf, req->val, sizeof(smp.pcnf));
 
 	#if defined (CONFIG_BT_CENTRAL)
 	if (conn->role == BT_HCI_ROLE_CENTRAL)
     {
-		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_RANDOM, 1);
+		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_RANDOM,1);
         return smp_send_pairing_random(conn);
     }
 	#endif
@@ -1365,7 +1322,7 @@ static uint8_t smp_pairing_confirm(struct bt_conn *conn, simple_buf_t *buf)
     switch (smp.method)
     {
     case PASSKEY_DISPLAY:
-		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_RANDOM, 1);
+		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_RANDOM,1);
         return smp_send_pairing_confirm(conn);
     case PASSKEY_INPUT:
 		if ((smp.flags & (BIT(SMP_FLAG_USER))) != 0)
@@ -1373,12 +1330,12 @@ static uint8_t smp_pairing_confirm(struct bt_conn *conn, simple_buf_t *buf)
             WRITE_BIT(smp.flags, SMP_FLAG_CFM_DELAYED, 1);
             return 0;
         }
-		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_RANDOM, 1);
+		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_RANDOM,1);
         return smp_send_pairing_confirm(conn);
     case JUST_WORKS:
     case PASSKEY_CONFIRM:
     default:
-        LOG_ERR("   --> Unknown pairing method (%u)", smp.method);
+        LOG_ERR("Unknown pairing method (%u)", smp.method);
         return BT_SMP_ERR_UNSPECIFIED;
     }
 }
@@ -1389,19 +1346,19 @@ static uint8_t legacy_pairing_random(struct bt_conn *conn)
     uint8_t tmp[16];
     int err;
 
-    LOG_DBG("legacy pairing random");
+    LOG_DBG("legacy_pairing_random\n");
 
     /* calculate confirmation */
     err = smp_c1(smp.tk, smp.rrnd, smp.preq, smp.prsp, &conn->le.init_addr, &conn->le.resp_addr, tmp);
     if (err)
     {
-        LOG_ERR("   --> Calculate remote confirm value failed\n");
+        LOG_ERR("Calculate remote confirm value failed\n");
         return BT_SMP_ERR_UNSPECIFIED;
     }
 
     if (memcmp(smp.pcnf, tmp, sizeof(smp.pcnf)))
     {
-        LOG_ERR("   --> Confirm value did not match");
+        LOG_ERR("Confirm value did not match\n");
         return BT_SMP_ERR_CONFIRM_FAILED;
     }
 
@@ -1476,7 +1433,7 @@ static uint8_t smp_pairing_random(struct bt_conn *conn, simple_buf_t *buf)
     uint32_t passkey;
     uint8_t err;
 
-    LOG_DBG("smp pairing random\n");
+    LOG_DBG("smp_pairing_random\n");
 
     memcpy(smp.rrnd, req->val, sizeof(smp.rrnd));
 
@@ -1521,7 +1478,7 @@ static uint8_t smp_pairing_random(struct bt_conn *conn, simple_buf_t *buf)
         smp.passkey_round++;
         if (smp.passkey_round == 20U)
         {
-			WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_DHKEY_CHECK, 1);
+			WRITE_BIT(smp.allowed_cmds, BT_SMP_DHKEY_CHECK, 1);
 			WRITE_BIT(smp.flags, SMP_FLAG_DHCHECK_WAIT, 1);
             return 0;
         }
@@ -1538,7 +1495,7 @@ static uint8_t smp_pairing_random(struct bt_conn *conn, simple_buf_t *buf)
         return BT_SMP_ERR_UNSPECIFIED;
     }
 
-	WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_DHKEY_CHECK, 1);
+	WRITE_BIT(smp.allowed_cmds, BT_SMP_DHKEY_CHECK, 1);
 	WRITE_BIT(smp.flags, SMP_FLAG_DHCHECK_WAIT, 1);
     return smp_send_pairing_random(conn);
 	#else
@@ -1553,7 +1510,7 @@ static int smp_send_security_req(struct bt_conn *conn)
     simple_buf_t *req_buf;
     int err;
 
-    LOG_DBG("smp send security req");
+    LOG_DBG("smp_send_security_req\n");
     if (!conn)
     {
         return -ENOTCONN;
@@ -1595,7 +1552,7 @@ static int smp_send_security_req(struct bt_conn *conn)
 
     if (smp_init(conn) != 0)
     {
-        LOG_ERR("   --> Failed to initialize SMP\n");
+        LOG_ERR("Failed to initialize SMP\n");
         return -ENOBUFS;
     }
 
@@ -1608,13 +1565,13 @@ static int smp_send_security_req(struct bt_conn *conn)
     req = simple_buf_add(req_buf, sizeof(*req));
     req->auth_req = get_auth(conn, BT_SMP_AUTH_DEFAULT);
 
-    LOG_DBG("   --> Auth_req = %02x\n", req->auth_req);
+    LOG_DBG("Auth_req = %02x\n", req->auth_req);
 
     /* SMP timer is not restarted for SecRequest so don't use smp_send */
 	err = bt_l2cap_send(conn, BT_L2CAP_CID_SMP, req_buf);
 	if (err < 0)
 	{
-		LOG_ERR("   --> Failed to send security request through SMP L2CAP channel\n");
+		LOG_ERR("Failed to send security request through SMP L2CAP channel\n");
         simple_buf_free(req_buf);
         return err;
 	}
@@ -1633,7 +1590,7 @@ int bt_smp_start_security(struct bt_conn *conn)
 	#if defined(CONFIG_BT_PERIPHERAL)
     case BT_HCI_ROLE_PERIPHERAL:
         return smp_send_security_req(conn);
-    #endif /* CONFIG_BT_PERIPHERAL */
+	#endif
     default:
         return -EINVAL;
     }
@@ -1644,7 +1601,7 @@ int bt_smp_start_security(struct bt_conn *conn)
  */
 static void smp_pairing_complete(struct bt_conn *conn, uint8_t status)
 {
-    LOG_DBG("pairing status %s[%x]", (0 == status) ? "done" : "fail", status);
+    LOG_DBG("status 0x%x\n", status);
 
     if (!status)
     {
@@ -1656,10 +1613,11 @@ static void smp_pairing_complete(struct bt_conn *conn, uint8_t status)
         bt_keys_show_sniffer_info(conn->le.keys, NULL); //TODO1: Not implemented yet
 		#endif
 
-        if (bond_flag && conn->le.keys)
+        if (bond_flag)
         {
             bt_keys_store(conn->le.keys); //TODO: Not fully implemented yet
         }
+
 
 		if (smp_auth_info && smp_auth_info->pairing_complete){
 			smp_auth_info->pairing_complete(conn, bond_flag);
@@ -1675,7 +1633,7 @@ static void smp_pairing_complete(struct bt_conn *conn, uint8_t status)
          * pairing failed during key distribution.
          */
         if (conn->le.keys &&
-            (!conn->le.keys->enc_size || ((smp.flags & (BIT(SMP_FLAG_KEYS_DISTR))) != 0)))
+            (!conn->le.keys->enc_size || ((smp.flags & (BIT(SMP_FLAG_KEYS_DISTR)))!= 0)))
         {
             bt_keys_clear(conn->le.keys); //TODO: Not fully implemented yet
             conn->le.keys = NULL;
@@ -1759,7 +1717,6 @@ static int smp_error(struct bt_conn *conn, uint8_t reason)
 
 static uint8_t smp_pairing_failed(struct bt_conn *conn, simple_buf_t *buf)
 {
-    bool pair_cancel = false;
     const struct bt_conn_auth_cb *smp_auth_cb = bt_auth;
     struct bt_smp_pairing_fail *req = (void *)buf->data;
 
@@ -1768,15 +1725,6 @@ static uint8_t smp_pairing_failed(struct bt_conn *conn, simple_buf_t *buf)
     if (((smp.flags & (BIT(SMP_FLAG_USER))) != 0))
     {
 		WRITE_BIT(smp.flags, SMP_FLAG_USER, 0);
-        pair_cancel = true;
-    }
-    else if (((smp.flags & (BIT(SMP_FLAG_DISPLAY))) != 0))
-    {
-		WRITE_BIT(smp.flags, SMP_FLAG_DISPLAY, 0);
-        pair_cancel = true;
-    }
-
-    if (pair_cancel) {
         if (smp_auth_cb && smp_auth_cb->cancel)
         {
             smp_auth_cb->cancel(conn);
@@ -1791,7 +1739,7 @@ static uint8_t smp_pairing_failed(struct bt_conn *conn, simple_buf_t *buf)
 
 static uint8_t smp_encrypt_info(struct bt_conn *conn, simple_buf_t *buf)
 {
-    LOG_DBG("smp encryptinfo\n");
+    LOG_DBG("smp_encrypt_info\n");
 
 	if ((smp.flags & (BIT(SMP_FLAG_BOND))) != 0)
     {
@@ -1823,7 +1771,7 @@ static void legacy_distribute_keys(struct bt_conn *conn)
         struct bt_smp_encrypt_info *info;
         struct bt_smp_central_ident *ident;
         simple_buf_t *buf;
-        /* Use struct to get randomness in single call to bt_hci_le_rand */
+        /* Use struct to get randomness in single call to bt_rand */
         struct
         {
             uint8_t key[16];
@@ -1896,11 +1844,11 @@ static uint8_t bt_smp_distribute_keys(struct bt_conn *conn)
     if ((smp.flags & (BIT(SMP_FLAG_SC))) == 0)
     {
         legacy_distribute_keys(conn);
-        smp.local_dist &= ~BT_SMP_DIST_ENC_KEY; // TODO
+        smp.local_dist &= ~BT_SMP_DIST_ENC_KEY;
     }
     #endif /* !CONFIG_BT_SMP_SC_PAIR_ONLY */
 
-//#if defined(CONFIG_BT_PRIVACY)
+// #if defined(CONFIG_BT_PRIVACY)
     if (smp.local_dist & BT_SMP_DIST_ID_KEY)
     {
         struct bt_smp_ident_info *id_info;
@@ -1947,7 +1895,7 @@ static uint8_t bt_smp_distribute_keys(struct bt_conn *conn)
 // #endif /* CONFIG_BT_PRIVACY */
 
 #if defined(CONFIG_BT_SIGNING)
-    if (smp.local_dist & BT_SMP_DIST_SIGN_KEY)
+    if (smp.local_dist & BT_SMP_DIST_SIGN)
     {
         struct bt_smp_signing_info *info;
         simple_buf_t *buf;
@@ -1974,7 +1922,7 @@ static uint8_t bt_smp_distribute_keys(struct bt_conn *conn)
         }
 
         smp_send(conn, buf);
-        smp.local_dist &= ~BT_SMP_DIST_SIGN_KEY;
+        smp.local_dist &= ~BT_SMP_DIST_SIGN;
     }
 #endif /* CONFIG_BT_SIGNING */
 
@@ -1983,7 +1931,7 @@ static uint8_t bt_smp_distribute_keys(struct bt_conn *conn)
 
 static uint8_t smp_central_ident(struct bt_conn *conn, simple_buf_t *buf)
 {
-    LOG_DBG("smp central ident\n");
+    LOG_DBG("smp_central_ident\n");
 
 	if ((smp.flags & (BIT(SMP_FLAG_BOND))) != 0)
     {
@@ -2007,7 +1955,7 @@ static uint8_t smp_central_ident(struct bt_conn *conn, simple_buf_t *buf)
     {
 		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_IDENT_INFO, 1);
     }
-    else if (smp.remote_dist & BT_SMP_DIST_SIGN_KEY)
+    else if (smp.remote_dist & BT_SMP_DIST_SIGN)
     {
 		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_SIGNING_INFO, 1);
     }
@@ -2015,7 +1963,7 @@ static uint8_t smp_central_ident(struct bt_conn *conn, simple_buf_t *buf)
 	#if defined(CONFIG_BT_CENTRAL)
     if (((CONFIG_BT_CENTRAL && conn->role) == BT_HCI_ROLE_CENTRAL) && !smp.remote_dist)
     {
-        uint8_t err = bt_smp_distribute_keys(conn);
+        uint8_t _t err = bt_smp_distribute_keys(conn);
         if (err)
         {
             return err;
@@ -2034,7 +1982,7 @@ static uint8_t smp_central_ident(struct bt_conn *conn, simple_buf_t *buf)
 
 static uint8_t smp_ident_info(struct bt_conn *conn, simple_buf_t *buf)
 {
-    LOG_DBG("smp ident info\n");
+    LOG_DBG("smp_ident_info\n");
 
 	if ((smp.flags & (BIT(SMP_FLAG_BOND))) != 0)
     {
@@ -2137,7 +2085,7 @@ static uint8_t smp_ident_addr_info(struct bt_conn *conn, simple_buf_t *buf)
         // }
     }
 
-    if (smp.remote_dist & BT_SMP_DIST_SIGN_KEY)
+    if (smp.remote_dist & BT_SMP_DIST_SIGN)
     {
 		WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_SIGNING_INFO, 1);
     }
@@ -2165,6 +2113,7 @@ static uint8_t smp_ident_addr_info(struct bt_conn *conn, simple_buf_t *buf)
 #if defined(CONFIG_BT_SIGNING)
 static uint8_t smp_signing_info(struct bt_conn *conn, simple_buf_t *buf)
 {
+
     LOG_DBG("smp_signing_info\n");
 
     if ((smp.flags & (BIT(SMP_FLAG_BOND))) != 0)
@@ -2182,7 +2131,7 @@ static uint8_t smp_signing_info(struct bt_conn *conn, simple_buf_t *buf)
         memcpy(keys->remote_csrk.val, req->csrk, sizeof(keys->remote_csrk.val));
     }
 
-    smp.remote_dist &= ~BT_SMP_DIST_SIGN_KEY;
+    smp.remote_dist &= ~BT_SMP_DIST_SIGN;
 
 	#if defined (CONFIG_BT_CENTRAL)
     if (CONFIG_BT_CENTRAL && conn->role == BT_HCI_ROLE_CENTRAL && !smp.remote_dist)
@@ -2216,6 +2165,7 @@ static uint8_t smp_security_request(struct bt_conn *conn, simple_buf_t *buf)
     return BT_SMP_ERR_CMD_NOTSUPP;
 }
 #endif /* CONFIG_BT_PERIPHERAL */
+
 
 #if defined (CONFIG_BT_ECC)
 static bool update_debug_keys_check(struct bt_conn *conn)
@@ -2274,14 +2224,6 @@ static uint8_t display_passkey(struct bt_conn *conn)
     {
         smp.passkey = fixed_passkey;
     }
-    else {
-        if (bt_hci_le_rand(&smp.passkey, sizeof(smp.passkey)))
-        {
-            return BT_SMP_ERR_UNSPECIFIED;
-        }
-
-        smp.passkey %= 1000000;
-    }
     #else
     {
         if (bt_hci_le_rand(&smp.passkey, sizeof(smp.passkey)))
@@ -2297,7 +2239,6 @@ static uint8_t display_passkey(struct bt_conn *conn)
 
     if (smp_auth_cb && smp_auth_cb->passkey_display)
     {
-        WRITE_BIT(smp.flags, SMP_FLAG_DISPLAY, 1);
         smp_auth_cb->passkey_display(conn, smp.passkey);
     }
 
@@ -2311,9 +2252,9 @@ static uint8_t sc_smp_send_dhkey_check(struct bt_conn *conn, const uint8_t *e)
 	struct bt_smp_dhkey_check *req;
 	simple_buf_t *buf;
 
-	LOG_DBG("sc smp send dhkey check\n");
+	LOG_DBG("sc_smp_send_dhkey_check\n");
 
-	buf = smp_create_pdu(BT_SMP_CMD_DHKEY_CHECK, sizeof(*req));
+	buf = smp_create_pdu(BT_SMP_DHKEY_CHECK, sizeof(*req));
 	if (!buf) {
 		return BT_SMP_ERR_UNSPECIFIED;
 	}
@@ -2329,7 +2270,7 @@ static uint8_t sc_smp_send_dhkey_check(struct bt_conn *conn, const uint8_t *e)
 #if defined(CONFIG_BT_PERIPHERAL)
 static uint8_t compute_and_check_and_send_periph_dhcheck(struct bt_conn *conn)
 {
-    LOG_DBG("compute and check and send periph dhcheck\n");
+    LOG_DBG("compute_and_check_and_send_periph_dhcheck\n");
     uint8_t re[16], e[16], r[16];
     uint8_t err;
 
@@ -2352,7 +2293,7 @@ static uint8_t compute_and_check_and_send_periph_dhcheck(struct bt_conn *conn)
 
     /* calculate LTK and mackey */
     if (bt_crypto_f5(smp.dhkey, smp.rrnd, smp.prnd, &conn->le.init_addr,
-                        &conn->le.resp_addr, smp.mackey, smp.tk))
+                     &conn->le.resp_addr, smp.mackey, smp.tk))
     {
         LOG_ERR("Calculate LTK failed\n");
         return BT_SMP_ERR_UNSPECIFIED;
@@ -2360,7 +2301,7 @@ static uint8_t compute_and_check_and_send_periph_dhcheck(struct bt_conn *conn)
 
     /* calculate local DHKey check */
     if (bt_crypto_f6(smp.mackey, smp.prnd, smp.rrnd, r, &smp.prsp[1],
-                        &conn->le.resp_addr, &conn->le.init_addr, e))
+                     &conn->le.resp_addr, &conn->le.init_addr, e))
     {
         LOG_ERR("Calculate local DHKey check failed\n");
         return BT_SMP_ERR_UNSPECIFIED;
@@ -2368,7 +2309,7 @@ static uint8_t compute_and_check_and_send_periph_dhcheck(struct bt_conn *conn)
 
     /* calculate remote DHKey check */
     if (bt_crypto_f6(smp.mackey, smp.rrnd, smp.prnd, r, &smp.preq[1],
-                        &conn->le.init_addr, &conn->le.resp_addr, re))
+                     &conn->le.init_addr, &conn->le.resp_addr, re))
     {
         LOG_ERR("Calculate remote DHKey check failed\n");
         return BT_SMP_ERR_UNSPECIFIED;
@@ -2395,7 +2336,7 @@ static uint8_t compute_and_check_and_send_periph_dhcheck(struct bt_conn *conn)
 
 static uint8_t smp_dhkey_ready(struct bt_conn *conn, const uint8_t *dhkey)
 {
-    LOG_DBG("smp dhkey ready\n");
+    LOG_DBG("smp_dhkey_ready\n");
     if (!dhkey)
     {
         return BT_SMP_ERR_DHKEY_CHECK_FAILED;
@@ -2420,9 +2361,9 @@ static uint8_t smp_dhkey_ready(struct bt_conn *conn, const uint8_t *dhkey)
 
     if (((smp.flags & (BIT(SMP_FLAG_DHKEY_SEND))) != 0))
     {
-        #if defined(CONFIG_BT_PERIPHERAL)
+    #if defined(CONFIG_BT_PERIPHERAL)
         return compute_and_check_and_send_periph_dhcheck(conn);
-        #endif /* CONFIG_BT_PERIPHERAL */
+    #endif /* CONFIG_BT_PERIPHERAL */
     }
 
     return 0;
@@ -2463,7 +2404,7 @@ static void bt_smp_dhkey_ready(const uint8_t *dhkey)
     }
 
     err = 0;
-    if ((smp.flags & (BIT(SMP_FLAG_DHKEY_PENDING))) != 0)
+     if ((smp.flags & (BIT(SMP_FLAG_DHKEY_PENDING))) != 0)
     {
         err = smp_dhkey_generate(smp.conn);
         if (err)
@@ -2475,7 +2416,7 @@ static void bt_smp_dhkey_ready(const uint8_t *dhkey)
 
 static uint8_t generate_dhkey(struct bt_conn *conn)
 {
-    LOG_DBG("generate dhkey\n");
+    LOG_DBG("generate_dhkey\n");
     #if defined (CONFIG_BT_SMP_OOB_LEGACY_PAIR_ONLY)
     if (CONFIG_BT_SMP_OOB_LEGACY_PAIR_ONLY)
     {
@@ -2485,9 +2426,9 @@ static uint8_t generate_dhkey(struct bt_conn *conn)
 
     WRITE_BIT(smp.flags, SMP_FLAG_DHKEY_PENDING, 1);
 
-    if ((smp.flags & (BIT(SMP_FLAG_DHKEY_GEN))) == 0)
+    if (( smp.flags & (BIT(SMP_FLAG_DHKEY_GEN))) == 0)
     {
-        LOG_DBG("generate dhkey11\n");
+        LOG_DBG("generate_dhkey11\n");
         return smp_dhkey_generate(conn);
     }
 
@@ -2497,7 +2438,7 @@ static uint8_t generate_dhkey(struct bt_conn *conn)
 #if defined(CONFIG_BT_PERIPHERAL)
 static uint8_t smp_public_key_periph(struct bt_conn *conn)
 {
-    LOG_DBG("smp public key periph\n");
+    LOG_DBG("smp_public_key_periph\n");
     const struct bt_conn_auth_cb *smp_auth_cb = bt_auth;
     uint8_t err;
 
@@ -2537,11 +2478,11 @@ static uint8_t smp_public_key_periph(struct bt_conn *conn)
         }
 
         WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_CONFIRM, 1);
-        WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_KEYPRESS_NOTIFY, 1);
+        WRITE_BIT(smp.allowed_cmds, BT_SMP_KEYPRESS_NOTIFICATION, 1);
         break;
     case PASSKEY_INPUT:
         WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_PAIRING_CONFIRM, 1);
-        WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_KEYPRESS_NOTIFY, 1);
+        WRITE_BIT(smp.allowed_cmds, BT_SMP_KEYPRESS_NOTIFICATION, 1);
         WRITE_BIT(smp.flags, SMP_FLAG_USER, 1);
         smp_auth_cb->passkey_entry(conn);
         break;
@@ -2563,7 +2504,7 @@ static uint8_t smp_public_key(struct bt_conn *conn, simple_buf_t *buf)
     struct bt_smp_public_key *req = (void *)buf->data;
     uint8_t err;
 
-    LOG_DBG("smp public key\n");
+    LOG_DBG("smp_public_key\n");
 
     memcpy(smp.pkey, req->x, BT_PUB_KEY_COORD_LEN);
     memcpy(&smp.pkey[BT_PUB_KEY_COORD_LEN], req->y, BT_PUB_KEY_COORD_LEN);
@@ -2583,7 +2524,7 @@ static uint8_t smp_public_key(struct bt_conn *conn, simple_buf_t *buf)
         }
     }
 
-    #if defined(CONFIG_BT_PERIPHERAL)
+#if defined(CONFIG_BT_PERIPHERAL)
     if (!sc_public_key)
     {
         LOG_DBG("Public Key not ready yet\n");
@@ -2597,7 +2538,7 @@ static uint8_t smp_public_key(struct bt_conn *conn, simple_buf_t *buf)
     {
         return err;
     }
-    #endif /* CONFIG_BT_PERIPHERAL */
+#endif /* CONFIG_BT_PERIPHERAL */
 
     return 0;
 }
@@ -2608,7 +2549,7 @@ static uint8_t smp_dhkey_check(struct bt_conn *conn, simple_buf_t *buf)
 
     LOG_DBG("smp_dhkey_check\n");
 
-    #if defined(CONFIG_BT_PERIPHERAL)
+#if defined(CONFIG_BT_PERIPHERAL)
     if (conn->role == BT_HCI_ROLE_PERIPHERAL)
     {
         WRITE_BIT(smp.flags, SMP_FLAG_DHCHECK_WAIT, 0);
@@ -2630,7 +2571,7 @@ static uint8_t smp_dhkey_check(struct bt_conn *conn, simple_buf_t *buf)
 
         return compute_and_check_and_send_periph_dhcheck(conn);
     }
-    #endif /* CONFIG_BT_PERIPHERAL */
+#endif /* CONFIG_BT_PERIPHERAL */
 
     return 0;
 }
@@ -2639,13 +2580,15 @@ static uint8_t smp_dhkey_check(struct bt_conn *conn, simple_buf_t *buf)
 #if !defined(CONFIG_BT_PASSKEY_KEYPRESS)
 static uint8_t smp_keypress_notif(struct bt_conn *conn, simple_buf_t *buf)
 {
-    LOG_DBG("smp keypress notif\n");
+    LOG_DBG("smp_keypress_notif\n");
 
     /* Ignore packets until keypress notifications are fully supported. */
-    WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_KEYPRESS_NOTIFY, 1);
+    WRITE_BIT(smp.allowed_cmds, BT_SMP_KEYPRESS_NOTIFICATION, 1);
     return 0;
 }
 #endif
+
+
 
 static const struct {
 	uint8_t  (*func)(struct bt_conn *conn, simple_buf_t *buf);
@@ -2682,7 +2625,7 @@ int bt_smp_recv(struct bt_conn *conn, simple_buf_t *buf)
     }
 
     hdr = simple_buf_pull_mem(buf, sizeof(*hdr));
-    LOG_DBG("smp recv code 0x%02x len %u", hdr->code, buf->len);
+    LOG_DBG("Received SMP code 0x%02x len %u\n", hdr->code, buf->len);
 
     if (hdr->code == 1 && conn->le.keys)
     {//has paried record on local, but master start re-pairing
@@ -2720,7 +2663,7 @@ int bt_smp_recv(struct bt_conn *conn, simple_buf_t *buf)
         return 0;
     }
 
-	if ((smp.allowed_cmds & (BIT(hdr->code))) == 0) {
+	if ((smp.allowed_cmds & (BIT(hdr->code))) == 0){
 		LOG_WRN("Unexpected SMP code 0x%02x\n", hdr->code);
         /* Do not send errors outside of pairing procedure. */
         if ((smp.flags & (BIT(SMP_FLAG_PAIRING))) != 0)
@@ -2728,6 +2671,7 @@ int bt_smp_recv(struct bt_conn *conn, simple_buf_t *buf)
             smp_error(conn, BT_SMP_ERR_UNSPECIFIED);
         }
         return 0;
+
 	}
 	else {
 		WRITE_BIT(smp.allowed_cmds, hdr->code, 0); //to clear the bit
@@ -2817,13 +2761,14 @@ int bt_smp_auth_passkey_entry(struct bt_conn *conn, unsigned int passkey)
 
 int bt_smp_auth_cancel(struct bt_conn *conn)
 {
+
     if ((smp.flags & (BIT(SMP_FLAG_USER))) == 0)
     {
 		return -EINVAL;
 	}
     WRITE_BIT(smp.flags, SMP_FLAG_USER, 0);
 
-	LOG_DBG("bt smp auth cancel\n");
+	LOG_DBG("bt_smp_auth_cancel\n");
 
 	switch (smp.method) {
 	case PASSKEY_INPUT:
@@ -3043,7 +2988,7 @@ void bt_smp_update_keys(struct bt_conn *conn)
         {
             uint8_t ltk[16];
 
-            sys_memcpy_swap(ltk, smp.tk, conn->le.keys->enc_size);
+            sys_memcpy_swap(ltk, smp->tk, conn->le.keys->enc_size);
             LOG_INF("SC LTK: 0x%s (No bonding)", bt_hex(ltk, conn->le.keys->enc_size));
         }
         #endif
@@ -3056,8 +3001,7 @@ void bt_smp_update_keys(struct bt_conn *conn)
 
 void bt_smp_encrypt_change(struct bt_conn *conn, uint8_t hci_status)
 {
-    LOG_DBG("conn handle %u, id %d, type %d, role %d, encrypt 0x%02x hci status 0x%02x\n",
-                conn->handle, conn->id, conn->type, conn->role, conn->encrypt, hci_status);
+    LOG_DBG("conn %p handle %u encrypt 0x%02x hci status 0x%02x\n", conn, conn->handle, conn->encrypt, hci_status);
 
     if ((smp.flags & (BIT(SMP_FLAG_ENC_PENDING))) == 0)
     {
@@ -3105,7 +3049,7 @@ void bt_smp_encrypt_change(struct bt_conn *conn, uint8_t hci_status)
     {
         WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_IDENT_INFO, 1);
     }
-    else if (smp.remote_dist & BT_SMP_DIST_SIGN_KEY)
+    else if (smp.remote_dist & BT_SMP_DIST_SIGN)
     {
         WRITE_BIT(smp.allowed_cmds, BT_SMP_CMD_SIGNING_INFO, 1);
     }
@@ -3127,7 +3071,7 @@ void bt_smp_encrypt_change(struct bt_conn *conn, uint8_t hci_status)
 #if defined (CONFIG_BT_ECC)
 static void bt_smp_pkey_ready(const uint8_t *pkey)
 {
-    LOG_DBG("bt smp pkey ready\n");
+    LOG_DBG("bt_smp_pkey_ready\n");
 
     sc_public_key = pkey;
 
@@ -3143,18 +3087,19 @@ static void bt_smp_pkey_ready(const uint8_t *pkey)
     }
 
     #if defined(CONFIG_BT_PERIPHERAL)
-    int err = smp_public_key_periph(smp.conn);
-    if (err)
-    {
-        smp_error(smp.conn, err);
-    }
+        int err = smp_public_key_periph(smp.conn);
+        if (err)
+        {
+            smp_error(smp.conn, err);
+        }
     #endif /* CONFIG_BT_PERIPHERAL */
 }
 
 
 int bt_smp_init(void)
 {
-    LOG_DBG("bt smp init\n");
+
+    LOG_DBG("bt_smp_init\n");
 
     static struct bt_pub_key_cb pub_key_cb = {
             .func = bt_smp_pkey_ready,

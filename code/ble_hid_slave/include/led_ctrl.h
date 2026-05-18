@@ -38,7 +38,9 @@ typedef enum
     LED_SPEED_LOW,
     LED_SPEED_WKUP,
     LED_SPEED_TURNOFF,
+    LED_SPEED_STANDBY,
     LED_SPEED_CON,
+    LED_SPEED_EV,
     LED_LOW_POWWER_STS,
 }LED_SPEEO_e;
 
@@ -53,7 +55,7 @@ typedef enum
  * @brief
  */
 extern uint8_t uc_LedSpeed;
-
+extern uint8_t adv_led_flag;
 /******************************************************************************
  Provide External Function Definition
 ******************************************************************************/

@@ -458,16 +458,6 @@
               <FileType>5</FileType>
               <FilePath>..\..\..\..\modules\drv\ts800x_hal_systick.h</FilePath>
             </File>
-            <File>
-              <FileName>ts800x_flash.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\..\..\modules\drv\ts800x_flash.c</FilePath>
-            </File>
-            <File>
-              <FileName>ts800x_flash.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\..\..\modules\drv\ts800x_flash.h</FilePath>
-            </File>
           </Files>
         </Group>
         <Group>

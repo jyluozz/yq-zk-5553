@@ -28,8 +28,6 @@ extern uint8_t  ble_max_conn_nr;
 #endif
 // #define TS_OTP_ROM_USE_OTP_INIT
 
-#define TS_ADC_FT_VER_V02
-
 
 /************************ SLEEP CFG START ****************************************/
 #ifdef TS_EN_DEEP_SLEEP
@@ -113,7 +111,7 @@ extern uint8_t  ble_max_conn_nr;
 #define TS_BT_COMPANY_ID            (0x05F1)  /* The Linux Foundation */
 #define TS_BT_SUBVERSION_NUMBER     (0xABCD)
 /************************ BLE INIT BUF CFG ************************/
-#define TS_BT_BUF_SIZE              0x800    // 2KB bt buf size
+#define TS_BT_BUF_SIZE              0x1000    // 2KB bt buf size
 
 #define CONFIG_BT_HCI_RESERVE       4
 #define CONFIG_BT_BUF_ACL_TX_COUNT  5

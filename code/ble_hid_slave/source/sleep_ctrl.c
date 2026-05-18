@@ -16,7 +16,7 @@
 #include "ts800x_sleep.h"
 #include "roles\ts_ble_slave.h"
 #include "led_ctrl.h"
-#include "vtimer_ctrl.h"
+#include "key_ctrl.h"
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -37,6 +37,8 @@
 
 uint8_t uc_poweron_flag;
 uint8_t uc_poweroff_flag;
+uint8_t g_ucStandby_flag;
+uint8_t g_ucPowerSts = 0; /* 0=unknown, 1=on, 2=off */
 uint8_t uc_sys_con_sleep_flag;
 uint16_t adv_intervasl_type = 0;
 /******************************************************************************
@@ -59,6 +61,7 @@ void sleepCTRL_SleepInit(void)
 {
     uc_poweron_flag = false;
     uc_poweroff_flag = false;
+    g_ucStandby_flag = false;
     uc_sys_con_sleep_flag = false;
 }
 /******************************************************************************
@@ -101,11 +104,11 @@ void sleepCTRL_WkupSleep(void)
 void taskFUN_PowerOff(void)
 {
     LOG_I("turn off");
+    g_ucPowerSts = 0;
     uc_poweroff_flag = true;
     uc_poweron_flag = false;
     tsBleSlave_Set_AdvEnable(false);
     taskFUN_Led_Deinit();
-    uc_VtimerFlag = 1;
     TS800X_SLEEP_FLAG_SET();  
 }
 
@@ -119,12 +122,22 @@ void taskFUN_PowerOff(void)
 void taskFUN_PowerOn(void)
 {
     LOG_I("trun on");
+    g_ucPowerSts = 0;
     uc_poweroff_flag = false;
     adv_intervasl_type = 0;
     uc_sys_con_sleep_flag = false;
-    userSever_AdvIntervalChange(64);
+    userSever_AdvIntervalChange(96);
+    // TS800X_SLEEP_FLAG_SET(); 
 }
 
+void sleepCTRL_Standby(void)
+{
+    g_ucStandby_flag = true;
+    uc_poweroff_flag = false;
+    tsBleSlave_Set_AdvEnable(false);
+    taskFUN_Led_Deinit();
+    TS800X_SLEEP_FLAG_SET();  
+}
 
 
 /*******************************************************************************

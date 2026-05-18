@@ -69,8 +69,10 @@ extern "C" {
 #endif
 
 #define TS_EN_CLK_CAL
-#define TS_GPIO_WAKEUP_MASK  0   // Configure the high-level wake-up sleep of GPIO ,1 bit corresponds to 1 gpio
-#define TS_GPIO_nWAKEUP_MASK 0x300014   // Configure the low-level wake-up sleep of GPIO ,1 bit corresponds to 1 gpio   
+#define TS_GPIO_WAKEUP_MASK  0x00   // Configure the high-level wake-up sleep of GPIO ,1 bit corresponds to 1 gpio
+#define TS_GPIO_WAKEUP_Power_MASK  0x20   // Configure the high-level wake-up sleep of GPIO ,1 bit corresponds to 1 gpio
+#define TS_GPIO_nWAKEUP_MASK 0x300034   // Configure the low-level wake-up sleep of GPIO ,1 bit corresponds to 1 gpio   
+#define TS_GPIO_nWAKEUP_Power_MASK 0x00   // Configure the low-level wake-up sleep of GPIO ,1 bit corresponds to 1 gpio   
 
 /* The configured GPIO is set to a high-impedance state by default */
 #define TS_EN_UNUSED_GPIO

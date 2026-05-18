@@ -51,9 +51,6 @@ CS_contextSave PROC
 
     WFI                         ; Wait for Interrupt (enter deep sleep)
 
-while_1
-	  B while_1
-
     ENDP
  ;   ENDIF
 

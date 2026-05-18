@@ -44,6 +44,7 @@
 #ifdef CONFIG_BT_SMP
 extern void bt_storage_kv_init_key_list_info();
 ssize_t _USER_PROFILE_HIDKB_CCCWriteCB(struct bt_conn *conn, const struct bt_gatt_attr *attr, uint16_t value);
+void _USER_PROFILE_HIDKB_CCCSetAndCheckCB(uint32_t cn_hdl, const struct bt_gatt_attr * attr);
 void _USER_PROFILE_HIDKB_ResetSmpFlash();
 void _USER_PROFILE_HIDKB_DelKey_FromFlash(uint8_t id, bt_addr_le_t * addr);
 #endif
@@ -185,24 +186,10 @@ BT_GATT_SERVICE_DEFINE
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-
+uint8_t uc_report_map_change_flag = 0;
 /******************************************************************************
  Local Function Definition
  ******************************************************************************/
- /******************************************************************************
- * Function:
- * PreCondition:
- * Input:
- * Output:
- * Return:
- * Side Effects:
- * Overview:
- * Note:
- ******************************************************************************/
-void user_hid_svc_clear(void)
-{
-	memset(cfg__HidKBSvc, 0, sizeof(cfg__HidKBSvc));
-}
 /******************************************************************************
  * Function:
  * PreCondition:
@@ -289,15 +276,7 @@ int userProfile_HidKB_Notify(uint32_t conn_handle, const uint8_t *data, uint16_t
  ******************************************************************************/
 void userProfile_HidKB_ChkAndSet_CCC(uint32_t conn_handle)
 {
-    struct bt_conn * conn_info = (struct bt_conn *)conn_handle;
-    uint16_t h = bt_gatt_attr_get_handle(&_HidKBSvc.attrs[7]);
-    bool kv_set = false;
-
-    if ((false == _UserProfileHidKB.enNotify) && (kv_set = bt_storage_kv_is_ccc_item_set(h, conn_info->id, &conn_info->le.dst))) {
-        _UserProfileHidKB.enNotify = 1;
-    }
-    LOG_I("hid ccc set & chk: %s, notifyState: %d", kv_set ? "succ" : "fail", _UserProfileHidKB.enNotify);
-    _UserProfileHidKB.svcCBs.notifyChangedCB(_UserProfileHidKB.enNotify);
+    _USER_PROFILE_HIDKB_CCCSetAndCheckCB(conn_handle, &_HidKBSvc.attrs[7]);
 }
 /******************************************************************************
  * Function:
@@ -501,6 +480,26 @@ ssize_t _USER_PROFILE_HIDKB_CCCWriteCB(struct bt_conn *conn, const struct bt_gat
     }
 
     return sizeof(value);
+}
+/******************************************************************************
+ * Function:
+ * PreCondition:
+ * Input:
+ * Output:
+ * Return:
+ * Side Effects:
+ * Overview:
+ * Note:
+ ******************************************************************************/
+void _USER_PROFILE_HIDKB_CCCSetAndCheckCB(uint32_t cn_hdl, const struct bt_gatt_attr * attr)
+{
+    struct bt_conn * conn_info = (struct bt_conn *)cn_hdl;
+
+    uint16_t h = bt_gatt_attr_get_handle(attr);
+
+    if ((false == _UserProfileHidKB.enNotify) && bt_storage_kv_is_ccc_item_set(h, conn_info->id, &conn_info->le.dst)) {
+        _UserProfileHidKB.enNotify = 1;
+    }
 }
 #endif
 /******************************************************************************

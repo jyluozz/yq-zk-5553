@@ -23,16 +23,15 @@ TS_HAL_UART_HANDLE_ts UART_Config;
 
 void uart_init(void)
 {
+    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN20, TS_GPIO20_UART0_RX);
+    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN21, TS_GPIO21_UART0_TX);
+
     UART_Config.Instance = UART0;
     UART_Config.Init.BaudRate = 921600;
     UART_Config.Init.WordLength = UART_BYTESIZE8;
     UART_Config.Init.StopBits = UART_STOPBITS1;
     UART_Config.Init.Parity = UART_NOPARITY;
     ts800x_HAL_Uart_Init(&UART_Config);
-
-    ts800x_LL_Gpio_Init(TS_GPIO_PIN20, TS_GPIO_MODE_INPUT_PULLUP, TS_GPIO_DRIVE_STRENTH1);
-    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN20, TS_GPIO20_UART0_RX);
-    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN21, TS_GPIO21_UART0_TX);
 
 #ifdef	UART_INT
     /* Enable interrupt */

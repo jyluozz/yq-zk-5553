@@ -94,24 +94,23 @@ TS_LL_TIMER_CTRL_INIT_ts TIMER5_Config;
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
-static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
-static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
+static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len);
+static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len);
 static void _USER_SLAVE_SvcNotifyChanged(/*uint32_t conn_handle,*/ bool notify_enable);
 /******************************************************************************
  Local Function Definition
  ******************************************************************************/
 void uart0_init(void)
 {
+    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN20, TS_GPIO20_UART0_RX);
+    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN21, TS_GPIO21_UART0_TX);
+
     UART_Config.Instance = UART0;
     UART_Config.Init.BaudRate = 115200;
     UART_Config.Init.WordLength = UART_BYTESIZE8;
     UART_Config.Init.StopBits = UART_STOPBITS1;
     UART_Config.Init.Parity = UART_NOPARITY;
     ts800x_HAL_Uart_Init(&UART_Config);
-
-    ts800x_LL_Gpio_Init(TS_GPIO_PIN20, TS_GPIO_MODE_INPUT_PULLUP, TS_GPIO_DRIVE_STRENTH1);
-    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN20, TS_GPIO20_UART0_RX);
-    ts800x_LL_Gpio_Set_Func(TS_GPIO_PIN21, TS_GPIO21_UART0_TX);
     /* Enable interrupt */
     NVIC_EnableIRQ(UART0_IRQn);
 
@@ -227,7 +226,7 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             tsBleSlave_Set_AdvData((BLE_AD_ts *)_AdvData,  ARRAY_SIZE(_AdvData));
             tsBleSlave_Set_AdvScanRspData(_ScanResData, 0);
             userSimpleProfile_AddSvcItems();
-            userSimpleProfile_RegistCBs(_USER_SLAVE_SvcRecv_FromMaster, _USER_SLAVE_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
+            userSimpleProfile_RegistCBs(_USER_SLAVER_SvcRecv_FromMaster, _USER_SLAVER_SvcSend_ToMaster, _USER_SLAVE_SvcNotifyChanged);
             break;
         }
         case DEVEVT_READY: {
@@ -235,9 +234,10 @@ void userSlave_DevEvt_Process(BLE_DEV_EVT_TYPE_te dev_evt_type, uint8_t result)
             uint8_t mac_addr[6] = {0};
             tsBle_Get_MacAddr(addr_type, mac_addr);
             LOG_I("Ble ready(%d), get mac addr[%02X:%02X:%02X:%02X:%02X:%02X]", result, mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]);
-
+            
             TS800X_SLEEP_FLAG_SET();
             _SlaveCtrl.connHandle = BLE_INVALID_CONN_HANDLE;
+            tsBleSlave_Set_AdvInterval(1600, 1600);
             _SlaveCtrl.notifyEnable = false;
             tsBleSlave_Set_AdvEnable(true);
             break;
@@ -293,7 +293,7 @@ void userSlave_GapEvt_Process(BLE_GAP_EVT_TYPE_te gap_evt_type, BLE_GAP_EVT_INFO
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
+static void _USER_SLAVER_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **data, uint16_t *len)
 {
     *data = (uint8_t *)DEVICE_NAME;
     *len = DEVICE_NAME_LEN;
@@ -308,7 +308,7 @@ static void _USER_SLAVE_SvcSend_ToMaster(uint32_t conn_handle, const uint8_t **d
  * Overview:
  * Note:
  ******************************************************************************/
-static void _USER_SLAVE_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
+static void _USER_SLAVER_SvcRecv_FromMaster(uint32_t conn_handle, const uint8_t *data, uint16_t len)
 {
     LOG_I("ble recv data len: %d", len);
     if(uart_send.sta == UART_IDLE)

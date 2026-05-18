@@ -406,12 +406,11 @@ ARM Macro Assembler    Page 7
   249 00000010                 END
               00000000 
 Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M0+ --depend=.\o
-bj\ts800x_startup.d -o.\obj\ts800x_startup.o -I..\..\ts800x_sdk\soc\m0 -I.\RTE\
-_ble_hid_slave -IC:\Users\li157\AppData\Local\Arm\Packs\TechStorm\DFP\1.0.0\Dev
-ice\ARM\ARMCM0\Include -ID:\s_app_install\2.keil\534\ARM\CMSIS\Include --predef
-ine="__UVISION_VERSION SETA 530" --predefine="TS800X SETA 1" --predefine="_RTE_
- SETA 1" --list=.\out\ts800x_startup.lst ..\..\ts800x_sdk\soc\ts800x\platform\k
-eil\ts800x_startup.s
+bj\ts800x_startup.d -o.\obj\ts800x_startup.o -I..\..\ts800x_sdk\soc\m0 -IC:\Use
+rs\li157\AppData\Local\Arm\Packs\TechStorm\DFP\1.0.0\Device\ARM\ARMCM0\Include 
+--predefine="__UVISION_VERSION SETA 534" --predefine="TS800X SETA 1" --list=.\o
+ut\ts800x_startup.lst ..\..\ts800x_sdk\soc\ts800x\platform\keil\ts800x_startup.
+s
 
 
 
@@ -1093,4 +1092,4 @@ tup.s
       None
 Comment: __use_two_region_memory unused
 2 symbols
-389 symbols in table
+388 symbols in table

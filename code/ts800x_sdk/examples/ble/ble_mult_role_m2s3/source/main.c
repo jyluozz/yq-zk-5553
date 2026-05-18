@@ -28,6 +28,7 @@
 #include "user_led.h"
 #include "user_ble.h"
 #include "user_simple_profile.h"
+#include "ts800x_hal_systick.h"
 /******************************************************************************
  Quote External Const Declaration
  ******************************************************************************/
@@ -80,8 +81,8 @@ static inline void apps_SleepWakeup(void);
 int main(void)
 {
     SystemInit();
-    apps_Initialize();
     ts800x_HAL_SysTick_Init(1);
+    apps_Initialize();
     apps_Process();
     while(1);
 }

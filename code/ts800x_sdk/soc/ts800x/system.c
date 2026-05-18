@@ -149,12 +149,13 @@ void SystemInit(void)
     // CPU CLK, default xtal 24m
     // *(volatile int *)(0x40000024) |= ((2 << 8) | (2 << 4)); // switch cpu clk to xtal@24M
     // REG_WRT_BITS(0x40000024, 9, 4, 0x22); //2025-3-21: cqn, not switch xtal, app need to cfg this reg when using 48M
-#if(SDK_HCLK_MHZ == 48000000) 
-    REG_WRT(0x42002000, 2);
-    REG_WRT_MSK(0x40000024, ((3 << 18) | (3 << 16) | (3 << 10) | (0x3F << 4)), ((2 << 18) | (2 << 16) | (1 << 10) | (0x23 << 4)));
-#else
-    REG_WRT_MSK(0x40000024, (3 << 16 | 3 << 10), (1 << 16 | 1 << 10));
-#endif
+
+    // UART CLK, default xtal 24m
+    // SYS_CTRL->SYS_CLKSEL_b.REG_UART_CLK_SEL = 1; // 24MHz
+    REG_WRT_BITS(0x40000024, 11, 10, 1);
+    // OTP CLK
+    REG_WRT_BITS(0x40000024, 17, 16, 1);
+
     // bugfix: for otp_btldr flash vcc pin 10/11 old chips
     // if((REG_RD_BYTE(0x40010212)) == 0) REG_WRT_BYTE(0x40010212, 0x20);
 
@@ -201,7 +202,7 @@ void rom_hook_register(int index, void *func)
 
 //int xrand(void)
 //{
-//    next = next * 1103515245 + 12345 + GET_CUR_TICK_US();
+//    next = next * 1103515245 + 12345;
 
 //    return (unsigned int)(next>>16) % (RAND_MAX);
 //}

@@ -46,6 +46,7 @@ static uint16_t wait_con_cnt = 0;
 static uint16_t wait_sleep_cnt = 0;
 static uint16_t wait_sleep_time = 0;
 static uint8_t low_power_time_cnt = 0;
+uint8_t adv_led_flag = 0;
 /******************************************************************************
  Local Function Declaration
  ******************************************************************************/
@@ -93,7 +94,7 @@ void taskFUN_WaitConLed(void)
         case LED_SPEED_LOW://广播状态，LED灯闪烁
         {
             wait_con_cnt++;
-            if (wait_con_cnt >= 50)
+            if (wait_con_cnt >= 100)
             {
                 wait_con_cnt = 0;
                 GPIO_LED_TOGGLE(P_LED_KEY_OUT);
@@ -146,6 +147,35 @@ void taskFUN_WaitConLed(void)
             }
         }
         break;
+        case LED_SPEED_STANDBY://待机，led灯常亮3s
+        {
+            GPIO_LED_SET(P_LED_KEY_OUT);
+            wait_sleep_cnt++;
+            if (50 <= wait_sleep_cnt)
+            {
+                wait_sleep_cnt = 0;
+                GPIO_LED_CLR(P_LED_KEY_OUT);
+                taskFUN_ChangeLedType(LED_SPEED_NONE);
+                sleepCTRL_Standby();
+            }
+        }
+        break;
+        case LED_SPEED_EV://EV竖屏状态灯
+        {
+            wait_sleep_cnt++;
+            if (20 <= wait_sleep_cnt && 40 > wait_sleep_cnt)
+                GPIO_LED_SET(P_LED_KEY_OUT);
+            else if (60 <= wait_sleep_cnt && 80 > wait_sleep_cnt)
+                GPIO_LED_CLR(P_LED_KEY_OUT);
+            else if (100 <= wait_sleep_cnt && 120 > wait_sleep_cnt)
+                GPIO_LED_SET(P_LED_KEY_OUT);
+            else if (140 <= wait_sleep_cnt && 160 > wait_sleep_cnt){
+                wait_sleep_cnt = 0;
+                GPIO_LED_CLR(P_LED_KEY_OUT);
+                taskFUN_ChangeLedType(LED_SPEED_NONE);
+            }
+        }
+        break;
         case LED_LOW_POWWER_STS://电压低于3.3v
         {
             wait_sleep_cnt++;
@@ -153,24 +183,15 @@ void taskFUN_WaitConLed(void)
             {
                 GPIO_LED_CLR(P_LED_KEY_OUT);
                 low_power_time_cnt++;
-                if(4 < low_power_time_cnt)
+                if(10 < low_power_time_cnt)
                 {
                     low_power_time_cnt = 0;
                     GPIO_LED_CLR(P_LED_KEY_OUT);
-                    if (userSever_GetConHandle() != 0)
-                    {
-                        tsBle_TerminateConnection(userSever_GetConHandle(), 0x13);
-                        taskFUN_ChangeLedType(LED_LOW_POWWER_STS);
-                    }
-                    else
-                    {
-                        GPIO_LED_CLR(P_LED_KEY_OUT);
-                        taskFUN_ChangeLedType(LED_SPEED_NONE);
-                        taskFUN_PowerOff();
-                    }
+                    taskFUN_ChangeLedType(LED_SPEED_NONE);
+                    sleepCTRL_Standby();
                 }
             }
-            else if(250 <= wait_sleep_cnt)
+            else if(100 <= wait_sleep_cnt)
             {
                 wait_sleep_cnt = 0;
                 GPIO_LED_SET(P_LED_KEY_OUT);

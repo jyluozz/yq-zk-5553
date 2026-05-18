@@ -127,12 +127,12 @@ void SystemInit(void)
     (void)ts800x_Sleep_Clear_Wakeup_Record();
     #endif
 
-    #if(SDK_HCLK_MHZ == 48000000)
-    REG_WRT(0x42002000, 2);
-    REG_WRT_MSK(0x40000024, ((3 << 18) | (3 << 16) | (3 << 10) | (0x3F << 4)), ((2 << 18) | (2 << 16) | (1 << 10) | (0x23 << 4)));
-    #else
-    REG_WRT_MSK(0x40000024, (3 << 16 | 3 << 10), (1 << 16 | 1 << 10));
-    #endif
+    // UART CLK, default xtal 24m
+    // SYS_CTRL->SYS_CLKSEL_b.REG_UART_CLK_SEL = 1; // 24MHz
+    REG_WRT_BITS(0x40000024, 11, 10, 1);
+    // OTP CLK
+    REG_WRT_BITS(0x40000024, 17, 16, 1);
+
 
     #ifndef TS_EN_WDG
     // wdt_en=0

@@ -164,8 +164,8 @@ int userSimpleProfile_Notify(uint32_t conn_handle, const uint8_t *data, uint16_t
     if (_UserSimpleProfile.enableNotify) {
         BLE_NOTIFY_PARAMS_ts params;
         memset(&params, 0, sizeof(params));
-        params.attr = bt_gatt_find_by_uuid(_XDataSvc.attrs, _XDataSvc.attr_count, BT_UUID_DECLARE_16(BLE_XDATA_SVC_RD_UUID));
-//        params.attr = &_XDataSvc.attrs[3];
+
+        params.attr = &_XDataSvc.attrs[3];
         params.data = data;
         params.len = len;
         params.func = NULL;

@@ -1,8 +1,5 @@
 {
     "files.associations": {
-        "ts800x_ll_gpio.h": "c",
-        "user_simple_profile.h": "c",
-        "adc_ctrl.h": "c",
-        "ts800x_vtimer.h": "c"
+        "ts800x_ll_gpio.h": "c"
     }
 }

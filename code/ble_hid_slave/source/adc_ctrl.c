@@ -19,14 +19,14 @@
 uint32_t adc_value = 0;
 uint32_t adc_ev_value = 0;
 uint32_t adc_ms_value = 0;
-// static uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt);
+static uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt);
 
-// static uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt)
-// {
-//     uint64_t Rin = ts800x_LL_AdcGetRin();
-//     uint32_t Vbattery = (uint64_t)volt * (Rin + rdiv) / Rin;
-//     return Vbattery;  
-// }
+static uint32_t ts800x_LL_LionConv(uint32_t rdiv, uint32_t volt)
+{
+    uint64_t Rin = ts800x_LL_AdcGetRin();
+    uint32_t Vbattery = (uint64_t)volt * (Rin + rdiv) / Rin;
+    return Vbattery;  
+}
 void adcCtrl_init(void)
 {
     ADC_StartCalibration();
@@ -69,14 +69,14 @@ void adcCtrl_GetVoltage(void)
         // 获取电源电压用做校准, 电压短时间变化不大，则不用在做ADC时进行测试校准，校准周期可以更长。
         // 电池供电时，防止长时间运行电池电压下降，周期性调用这个函数更新电池电压用做校准，可以提高ADC采样精度
         ts800x_LL_Adc_BatUpdate();
-
+        ts800x_LL_Adc_Set_Channel(ADC_CH_GPIO7);
         adc_value = ts800x_LL_Adc_Get_Voltage_Poll();
         ts800x_LL_Adc_Set_Busy(0);
         adc_value = ts800x_LL_LionConv(67000, adc_value);
         if (3300 > (adc_value / 10))
         {
             adc_voltage_sts_cnt++;
-            if (1000 < adc_voltage_sts_cnt)
+            if (500 < adc_voltage_sts_cnt)
             {
                 adc_voltage_sts_cnt = 0;
                 if (userSever_GetConHandle() != 0)

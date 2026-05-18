@@ -29,7 +29,7 @@ extern "C" {
 #ifdef APP_CFG_DBG_LOG
 #define LOG_RTT             1
 #define LOG_UART            2   // default use uart0
-#define APP_CFG_LOG_TYPE    LOG_UART
+#define APP_CFG_LOG_TYPE    LOG_RTT
 #endif
 /****************************SYSTEM CFG****************************************/
 // #define TS_KEY_AGING_CTRL
@@ -90,7 +90,7 @@ extern "C" {
  * @brief Watch dog
  */
 /*If the user wishes to enable watch dog, Please open: TS_EN_WDG*/
-//#define TS_EN_WDG
+#define TS_EN_WDG
 #ifdef TS_EN_WDG
 #define TS_FEED_WDG_TIME    5
 #endif
